@@ -286,13 +286,15 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
   const cafeUpiQr = cafeData?.data?.upiQrCode || "";
   const cafeName = cafeData?.data?.cafeName || menupages;
 
-  // Deep-link for mobile UPI apps
+  const isBharatQrOnly = cafeUpiId.toLowerCase().startsWith("mab.");
+
+  // Deep-link for mobile UPI apps (skip for BharatQR-only VPAs like mab.*@axisbank which reject upi://pay)
   const upiDeepLink = useMemo(() => {
-    if (!cafeUpiId) return null;
+    if (!cafeUpiId || isBharatQrOnly) return null;
     const cleanNote = `Order Table ${tableNumber || '1'} ${cafeName}`.replace(/[^a-zA-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 35);
     const note = encodeURIComponent(cleanNote);
     return `upi://pay?pa=${encodeURIComponent(cafeUpiId)}&pn=${encodeURIComponent(cafeName)}&am=${total}&cu=INR&tn=${note}`;
-  }, [cafeUpiId, cafeName, total, tableNumber]);
+  }, [cafeUpiId, isBharatQrOnly, cafeName, total, tableNumber]);
 
   // Client-side dynamic QR generation for exact total amount & table reference
   const [dynamicQr, setDynamicQr] = useState<string>("");
@@ -319,7 +321,7 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
     };
   }, [upiDeepLink]);
 
-  const activeQrCode = cafeUpiQr || dynamicQr;
+  const activeQrCode = dynamicQr || cafeUpiQr;
 
   // Active table tab detection
   const cleanTable = tableNumber ? tableNumber.trim() : "";
@@ -649,16 +651,22 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
                         <img
                           src={activeQrCode}
                           alt="UPI Payment QR Code"
-                          className="w-44 h-44 object-contain rounded-lg"
+                          className="w-40 h-40 object-contain rounded-lg"
                         />
                       </div>
 
-                      <p className="text-xs font-semibold text-stone-800">
-                        Scan QR &amp; Pay ₹{total}
-                      </p>
+                      {upiDeepLink && (
+                        <a
+                          href={upiDeepLink}
+                          className="w-full py-2.5 px-4 rounded-xl bg-[#B8860B]/10 hover:bg-[#B8860B]/20 text-[#8B6508] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                        >
+                          <QrCode className="w-3.5 h-3.5" />
+                          <span>Open UPI App</span>
+                        </a>
+                      )}
 
                       <p className="text-[11px] text-stone-500">
-                        Payment complete hone ke baad neeche <strong className="text-stone-700">&quot;I have Paid · Place Order&quot;</strong> dabaye.
+                        Scan QR or tap Open UPI App, then tap <strong className="text-stone-700">Pay Online</strong> below.
                       </p>
                     </div>
                   ) : (
@@ -799,7 +807,7 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
               ) : (
                 <span>
                   {paymentMethod === "upi"
-                    ? `I have Paid · Place Order · ₹${total}`
+                    ? `Pay Online · ₹${total}`
                     : `Place Order & Pay Cash · ₹${total}`}
                 </span>
               )}
