@@ -656,15 +656,15 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
                       {upiDeepLink && (
                         <a
                           href={upiDeepLink}
-                          className="w-full py-3 px-4 rounded-xl menu-primary-btn hover:brightness-110 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98]"
+                          className="w-full py-2.5 px-4 rounded-xl bg-[#B8860B]/10 hover:bg-[#B8860B]/20 text-[#8B6508] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
                         >
-                          <QrCode className="w-4 h-4" />
-                          <span>Pay Online · ₹{total}</span>
+                          <QrCode className="w-3.5 h-3.5" />
+                          <span>Open UPI App</span>
                         </a>
                       )}
 
                       <p className="text-[11px] text-stone-500">
-                        Payment hone ke baad neeche <strong className="text-stone-700">&quot;I have Paid · Place Order&quot;</strong> dabaye.
+                        Scan QR or tap Open UPI App, then tap <strong className="text-stone-700">Pay Online</strong> below.
                       </p>
                     </div>
                   ) : (
@@ -805,7 +805,7 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
               ) : (
                 <span>
                   {paymentMethod === "upi"
-                    ? `I have Paid · Place Order · ₹${total}`
+                    ? `Pay Online · ₹${total}`
                     : `Place Order & Pay Cash · ₹${total}`}
                 </span>
               )}

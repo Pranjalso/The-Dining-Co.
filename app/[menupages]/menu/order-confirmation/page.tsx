@@ -433,64 +433,60 @@ function OrderConfirmationContent({ menupages }: { menupages: string }) {
   return (
     <div className="min-h-screen menu-container">
       <div className="max-w-md mx-auto menu-container min-h-screen shadow-xl border-x menu-border">
-        <div className="p-8 flex flex-col items-center justify-center min-h-screen">
+        <div className="p-5 flex flex-col items-center justify-center min-h-screen">
           {/* Status Icon */}
           <motion.div 
-            initial={{ scale: 0, opacity: 0 }}
+            initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 200, damping: 20 }}
-            className={`w-24 h-24 rounded-3xl mb-6 flex items-center justify-center border shadow-md ${
+            transition={{ type: "spring", stiffness: 220, damping: 20 }}
+            className={`w-16 h-16 rounded-2xl mb-4 flex items-center justify-center border ${
               paymentStatus === 'completed'
-                ? 'bg-emerald-100 border-emerald-200 text-emerald-600'
-                : 'bg-amber-100 border-amber-200 text-amber-700'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-600'
+                : 'bg-amber-50 border-amber-200 text-amber-700'
             }`}
           >
             {paymentStatus === 'completed' ? (
-              <CheckCircle className="w-12 h-12" />
+              <CheckCircle className="w-8 h-8" />
             ) : (
-              <Store className="w-12 h-12 animate-pulse" />
+              <Store className="w-8 h-8" />
             )}
           </motion.div>
           
           {/* Title */}
           <motion.h1 
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-2xl font-bold text-text tracking-tight text-center"
+            transition={{ delay: 0.08 }}
+            className="text-xl font-bold text-text tracking-tight text-center"
           >
-            {paymentStatus === 'completed' ? "Order Confirmed!" : "Order Placed · Pay at Counter"}
+            {paymentStatus === 'completed' ? "Order Confirmed!" : "Order Placed"}
           </motion.h1>
           
           {/* Order & Table Badges */}
           <motion.div 
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15 }}
-            className="flex items-center gap-2 mt-2 flex-wrap justify-center"
+            transition={{ delay: 0.12 }}
+            className="flex items-center gap-2 mt-2.5 flex-wrap justify-center"
           >
             {orderNumber && (
-              <span className="text-sm text-primary font-mono bg-primary/10 border border-primary/25 rounded-xl px-4 py-2 font-bold">
-                Order #{orderNumber}
+              <span className="text-xs text-primary font-mono bg-primary/10 border border-primary/20 rounded-lg px-2.5 py-1 font-bold">
+                #{orderNumber}
               </span>
             )}
             {tableNumber && (
-              <span className="text-sm text-amber-800 font-semibold bg-amber-100 border border-amber-300 rounded-xl px-3.5 py-2">
+              <span className="text-xs text-stone-700 font-semibold bg-stone-100 border border-stone-200 rounded-lg px-2.5 py-1">
                 Table {tableNumber}
               </span>
             )}
             {paymentStatus === 'completed' ? (
-              <motion.span 
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                className="text-sm text-emerald-700 font-bold bg-emerald-100 border border-emerald-300 rounded-xl px-3.5 py-2 flex items-center gap-1.5 shadow-sm"
-              >
+              <span className="text-xs text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1 flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                Payment Received
-              </motion.span>
+                Paid
+              </span>
             ) : (
-              <span className="text-sm text-amber-900 font-bold bg-amber-100/90 border border-amber-300 rounded-xl px-3.5 py-2 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-amber-600 animate-ping" />
+              <span className="text-xs text-amber-800 font-semibold bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1 flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping" />
                 Pay at Counter
               </span>
             )}
