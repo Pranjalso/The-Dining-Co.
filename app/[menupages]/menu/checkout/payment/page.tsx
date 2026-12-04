@@ -632,29 +632,17 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
               </div>
 
               {/* ─── Minimal Payment Instruction Card ─── */}
-              <div className="bg-white border border-[#E5DFD4] rounded-2xl p-4 space-y-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-[#B8860B]/10 text-[#B8860B] flex items-center justify-center flex-shrink-0">
-                    {paymentMethod === "upi" ? <QrCode className="w-4 h-4" /> : <Store className="w-4 h-4" />}
-                  </div>
-                  <p className="text-xs text-stone-700 leading-relaxed">
-                    {paymentMethod === "upi" ? (
-                      <>Scan the <strong className="text-stone-900">Payment QR</strong> on your table to pay <strong className="text-stone-900">₹{total}</strong>.</>
-                    ) : (
-                      <>Pay <strong className="text-stone-900">₹{total}</strong> cash at the counter to confirm your order.</>
-                    )}
-                  </p>
+              <div className="bg-white border border-[#E5DFD4] rounded-2xl p-4 flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-[#B8860B]/10 text-[#B8860B] flex items-center justify-center flex-shrink-0">
+                  {paymentMethod === "upi" ? <QrCode className="w-4 h-4" /> : <Store className="w-4 h-4" />}
                 </div>
-
-                {paymentMethod === "upi" && (
-                  <a
-                    href="upi://"
-                    className="w-full py-2.5 px-4 rounded-xl bg-[#B8860B]/10 hover:bg-[#B8860B]/15 border border-[#B8860B]/20 text-[#8B6508] font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
-                  >
-                    <QrCode className="w-3.5 h-3.5" />
-                    <span>Open UPI App to Scan</span>
-                  </a>
-                )}
+                <p className="text-xs text-stone-700 leading-relaxed">
+                  {paymentMethod === "upi" ? (
+                    <>Scan the <strong className="text-stone-900">Payment QR</strong> on your table to pay <strong className="text-stone-900">₹{total}</strong>.</>
+                  ) : (
+                    <>Pay <strong className="text-stone-900">₹{total}</strong> cash at the counter to confirm your order.</>
+                  )}
+                </p>
               </div>
 
               {/* ─── Collapsible Special Instructions ─── */}
@@ -730,7 +718,12 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
             </Link>
           ) : (
             <button
-              onClick={handlePayment}
+              onClick={() => {
+                if (paymentMethod === "upi" && typeof window !== "undefined") {
+                  window.location.href = "upi://pay";
+                }
+                handlePayment();
+              }}
               disabled={processing || lines.length === 0}
               className="w-full py-3.5 rounded-xl menu-primary-btn hover:brightness-110 text-white font-bold text-sm shadow-lg transition-all active:scale-[0.99] disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
             >
@@ -740,7 +733,11 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
                   Confirming Order...
                 </span>
               ) : (
-                <span>Place Order · ₹{total}</span>
+                <span>
+                  {paymentMethod === "upi"
+                    ? `Open UPI App to Scan · ₹${total}`
+                    : `Place Order · ₹${total}`}
+                </span>
               )}
             </button>
           )}
