@@ -4,15 +4,15 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  ArrowLeft, 
-  Smartphone, 
-  Wallet, 
-  Lock, 
-  Loader2, 
-  QrCode, 
-  Copy, 
-  Check, 
+import {
+  ArrowLeft,
+  Smartphone,
+  Wallet,
+  Lock,
+  Loader2,
+  QrCode,
+  Copy,
+  Check,
   ExternalLink,
   Edit2,
   ShoppingCart,
@@ -82,7 +82,7 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
           .join(',');
         setCartIds(ids);
       }
-    } catch {}
+    } catch { }
   }, [menupages]);
 
   // Load Cafe Public Settings via SWR
@@ -107,7 +107,7 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
       setShowTax(newShow);
       try {
         window.sessionStorage.setItem(`sd:cafeSettings:${menupages}`, JSON.stringify({ taxRate: newTax, showTax: newShow }));
-      } catch {}
+      } catch { }
     }
   }, [cafeData, menupages]);
 
@@ -118,11 +118,11 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
       const urlTable = urlParams?.get('table');
       const urlInstructions = urlParams?.get('instructions') || urlParams?.get('notes');
       const rawForm = window.sessionStorage.getItem(`sd:checkout:${menupages}`) || window.localStorage.getItem(`sd:checkout:${menupages}`);
-      
+
       if (urlTable && urlTable.trim()) {
         setTableNumber(urlTable.trim());
       }
-      
+
       if (rawForm) {
         const saved = JSON.parse(rawForm);
         if (!urlTable && saved.tableNumber) setTableNumber(saved.tableNumber);
@@ -206,9 +206,9 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
           try {
             window.sessionStorage.setItem(`sd:checkoutLines:${menupages}`, JSON.stringify(mapped));
             window.localStorage.setItem(`sd:checkoutLines:${menupages}`, JSON.stringify(mapped));
-          } catch {}
+          } catch { }
         }
-      } catch {}
+      } catch { }
     }
   }, [menuData, menupages]);
 
@@ -229,7 +229,7 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
       if (rawPromo) {
         setAppliedPromo(JSON.parse(rawPromo));
       }
-    } catch {}
+    } catch { }
   }, [menupages]);
 
   // Check active offers to ensure promo is still valid
@@ -250,7 +250,7 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
         try {
           window.sessionStorage.removeItem(`sd:appliedOffer:${menupages}`);
           window.localStorage.removeItem(`sd:appliedOffer:${menupages}`);
-        } catch {}
+        } catch { }
       }
     }
   }, [offersData, appliedPromo, menupages]);
@@ -312,9 +312,9 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
             .then((dataUrl) => {
               if (isMounted) setDynamicQr(dataUrl);
             })
-            .catch(() => {});
+            .catch(() => { });
         })
-        .catch(() => {});
+        .catch(() => { });
     }
     return () => {
       isMounted = false;
@@ -388,8 +388,8 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
         window.localStorage.removeItem(`sd:checkoutLines:${menupages}`);
         window.sessionStorage.removeItem(`sd:checkoutLines:${menupages}`);
         window.sessionStorage.removeItem(`sd:appliedOffer:${menupages}`);
-      } catch {}
-      
+      } catch { }
+
       router.push(`/${menupages}/menu/order-confirmation?orderNumber=${order.orderNumber}&table=${encodeURIComponent(order.tableNumber)}`);
     } catch (e: any) {
       setError(e?.message || "Failed to process payment");
@@ -401,10 +401,10 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
   return (
     <div className="min-h-screen menu-container text-text flex flex-col justify-between">
       <div className="max-w-md w-full mx-auto min-h-screen flex flex-col menu-container border-x menu-border shadow-xl">
-        
+
         {/* ─── Navigation Header ─── */}
         <header className="sticky top-0 z-20 menu-header/95 backdrop-blur-xl border-b menu-border px-4 py-3 flex items-center justify-between">
-          <Link 
+          <Link
             href={`/${menupages}/menu/checkout`}
             className="w-9 h-9 rounded-full menu-card hover:bg-[var(--theme-surface)] border menu-border flex items-center justify-center transition-colors menu-muted hover:menu-text shadow-xs"
             aria-label="Back to checkout"
@@ -425,7 +425,7 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
 
         {/* ─── Main Content ─── */}
         <main className="flex-1 p-4 space-y-4">
-          
+
           {isMenuLoading && lines.length === 0 ? (
             <div className="py-24 text-center space-y-3 menu-card border menu-border rounded-3xl shadow-xs">
               <Loader2 className="w-8 h-8 animate-spin mx-auto menu-primary-text" />
@@ -587,21 +587,18 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
                   <button
                     type="button"
                     onClick={() => setPaymentMethod("upi")}
-                    className={`p-3.5 rounded-2xl border text-left transition-all duration-200 relative ${
-                      paymentMethod === "upi"
-                        ? "bg-[#FBF8F3] border-[#B8860B] ring-2 ring-[#B8860B]/20 shadow-sm"
-                        : "bg-white border-[#E5DFD4] hover:border-stone-300"
-                    }`}
+                    className={`p-3.5 rounded-2xl border text-left transition-all duration-200 relative ${paymentMethod === "upi"
+                      ? "bg-[#FBF8F3] border-[#B8860B] ring-2 ring-[#B8860B]/20 shadow-sm"
+                      : "bg-white border-[#E5DFD4] hover:border-stone-300"
+                      }`}
                   >
                     <div className="flex items-center justify-between mb-2">
-                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-                        paymentMethod === "upi" ? "bg-[#B8860B] text-white" : "bg-stone-100 text-stone-600"
-                      }`}>
+                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${paymentMethod === "upi" ? "bg-[#B8860B] text-white" : "bg-stone-100 text-stone-600"
+                        }`}>
                         <QrCode className="w-4 h-4" />
                       </div>
-                      <span className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                        paymentMethod === "upi" ? "border-[#B8860B] bg-[#B8860B]" : "border-stone-300"
-                      }`}>
+                      <span className={`w-4 h-4 rounded-full border flex items-center justify-center ${paymentMethod === "upi" ? "border-[#B8860B] bg-[#B8860B]" : "border-stone-300"
+                        }`}>
                         {paymentMethod === "upi" && <Check className="w-2.5 h-2.5 text-white stroke-[3]" />}
                       </span>
                     </div>
@@ -613,21 +610,18 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
                   <button
                     type="button"
                     onClick={() => setPaymentMethod("cash")}
-                    className={`p-3.5 rounded-2xl border text-left transition-all duration-200 relative ${
-                      paymentMethod === "cash"
-                        ? "bg-[#FBF8F3] border-[#B8860B] ring-2 ring-[#B8860B]/20 shadow-sm"
-                        : "bg-white border-[#E5DFD4] hover:border-stone-300"
-                    }`}
+                    className={`p-3.5 rounded-2xl border text-left transition-all duration-200 relative ${paymentMethod === "cash"
+                      ? "bg-[#FBF8F3] border-[#B8860B] ring-2 ring-[#B8860B]/20 shadow-sm"
+                      : "bg-white border-[#E5DFD4] hover:border-stone-300"
+                      }`}
                   >
                     <div className="flex items-center justify-between mb-2">
-                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-                        paymentMethod === "cash" ? "bg-[#B8860B] text-white" : "bg-stone-100 text-stone-600"
-                      }`}>
+                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${paymentMethod === "cash" ? "bg-[#B8860B] text-white" : "bg-stone-100 text-stone-600"
+                        }`}>
                         <Wallet className="w-4 h-4" />
                       </div>
-                      <span className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                        paymentMethod === "cash" ? "border-[#B8860B] bg-[#B8860B]" : "border-stone-300"
-                      }`}>
+                      <span className={`w-4 h-4 rounded-full border flex items-center justify-center ${paymentMethod === "cash" ? "border-[#B8860B] bg-[#B8860B]" : "border-stone-300"
+                        }`}>
                         {paymentMethod === "cash" && <Check className="w-2.5 h-2.5 text-white stroke-[3]" />}
                       </span>
                     </div>
@@ -765,7 +759,7 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
                           current.notes = val;
                           window.sessionStorage.setItem(`sd:checkout:${menupages}`, JSON.stringify(current));
                           window.localStorage.setItem(`sd:checkout:${menupages}`, JSON.stringify(current));
-                        } catch {}
+                        } catch { }
                       }}
                       className="w-full px-3 py-2 bg-white border border-[#E5DFD4] rounded-xl text-xs text-stone-900 placeholder:text-stone-400 outline-none focus:border-[#B8860B]/60"
                       maxLength={160}
