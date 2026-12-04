@@ -319,7 +319,7 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
     };
   }, [upiDeepLink]);
 
-  const activeQrCode = dynamicQr || cafeUpiQr;
+  const activeQrCode = cafeUpiQr || dynamicQr;
 
   // Active table tab detection
   const cleanTable = tableNumber ? tableNumber.trim() : "";
@@ -649,22 +649,16 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
                         <img
                           src={activeQrCode}
                           alt="UPI Payment QR Code"
-                          className="w-40 h-40 object-contain rounded-lg"
+                          className="w-44 h-44 object-contain rounded-lg"
                         />
                       </div>
 
-                      {upiDeepLink && (
-                        <a
-                          href={upiDeepLink}
-                          className="w-full py-2.5 px-4 rounded-xl bg-[#B8860B]/10 hover:bg-[#B8860B]/20 text-[#8B6508] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
-                        >
-                          <QrCode className="w-3.5 h-3.5" />
-                          <span>Open UPI App</span>
-                        </a>
-                      )}
+                      <p className="text-xs font-semibold text-stone-800">
+                        Scan QR &amp; Pay ₹{total}
+                      </p>
 
                       <p className="text-[11px] text-stone-500">
-                        Scan QR or tap Open UPI App, then tap <strong className="text-stone-700">Pay Online</strong> below.
+                        Payment complete hone ke baad neeche <strong className="text-stone-700">&quot;I have Paid · Place Order&quot;</strong> dabaye.
                       </p>
                     </div>
                   ) : (
@@ -805,7 +799,7 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
               ) : (
                 <span>
                   {paymentMethod === "upi"
-                    ? `Pay Online · ₹${total}`
+                    ? `I have Paid · Place Order · ₹${total}`
                     : `Place Order & Pay Cash · ₹${total}`}
                 </span>
               )}
