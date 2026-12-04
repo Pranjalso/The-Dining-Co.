@@ -635,62 +635,43 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
                 </div>
               </div>
 
-              {/* ─── Payment Details Card (Online QR vs Cash at Counter) ─── */}
+              {/* ─── Payment Details Card (Minimal Online QR vs Cash) ─── */}
               {paymentMethod === "upi" ? (
                 <motion.div
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.2 }}
-                  className="bg-white border border-[#E5DFD4] rounded-2xl p-4 space-y-3.5 shadow-xs text-center"
+                  className="bg-white border border-[#E5DFD4] rounded-2xl p-4 space-y-3 shadow-xs text-center"
                 >
-                  <div className="flex items-center justify-between pb-2.5 border-b border-[#E5DFD4] text-left">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-[#B8860B]/10 text-[#B8860B] flex items-center justify-center flex-shrink-0">
-                        <QrCode className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <h4 className="text-xs font-bold text-stone-900">Scan & Pay ₹{total}</h4>
-                        <p className="text-[10px] text-stone-500">GPay, PhonePe, Paytm or any UPI app</p>
-                      </div>
-                    </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      Instant
-                    </span>
-                  </div>
-
                   {activeQrCode ? (
-                    <div className="flex flex-col items-center space-y-2.5 py-1">
-                      <div className="p-2.5 bg-white border-2 border-[#B8860B]/25 rounded-2xl shadow-sm inline-block">
+                    <div className="flex flex-col items-center space-y-3">
+                      <div className="p-2 bg-white border border-[#E5DFD4] rounded-xl inline-block">
                         <img
                           src={activeQrCode}
                           alt="UPI Payment QR Code"
-                          className="w-48 h-48 object-contain rounded-lg"
+                          className="w-40 h-40 object-contain rounded-lg"
                         />
                       </div>
-                      {cafeUpiId && (
-                        <p className="text-[11px] font-mono text-stone-600 bg-stone-100 px-3 py-1 rounded-full">
-                          UPI: {cafeUpiId}
-                        </p>
-                      )}
+
                       {upiDeepLink && (
                         <a
                           href={upiDeepLink}
-                          className="w-full py-2.5 px-4 rounded-xl bg-[#B8860B]/10 hover:bg-[#B8860B]/20 text-[#8B6508] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                          className="w-full py-3 px-4 rounded-xl menu-primary-btn hover:brightness-110 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98]"
                         >
-                          <QrCode className="w-3.5 h-3.5" />
-                          <span>Open UPI App to Pay ₹{total}</span>
+                          <QrCode className="w-4 h-4" />
+                          <span>Pay Online · ₹{total}</span>
                         </a>
                       )}
+
+                      <p className="text-[11px] text-stone-500">
+                        Payment hone ke baad neeche <strong className="text-stone-700">&quot;I have Paid · Place Order&quot;</strong> dabaye.
+                      </p>
                     </div>
                   ) : (
                     <p className="text-xs text-stone-500 py-4">
                       QR Code not configured. Please pay at the counter.
                     </p>
                   )}
-
-                  <p className="text-[11px] text-stone-500 leading-relaxed pt-1 border-t border-[#E5DFD4]">
-                    Payment complete hone ke baad neeche <strong className="text-stone-800">&quot;I have Paid · Place Order&quot;</strong> par tap karein.
-                  </p>
                 </motion.div>
               ) : (
                 <motion.div
