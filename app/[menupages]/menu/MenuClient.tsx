@@ -94,7 +94,13 @@ export default function MenuClient({
   const [activeCategory, setActiveCategory] = useState<string>(initialCategories[0]?.name || "");
   const [uniqueItemsCount, setUniqueItemsCount] = useState(0);
   const [items, setItems] = useState<MenuItem[]>(initialItems);
-  const [categories] = useState<Array<{ name: string; image: string }>>(initialCategories);
+  const [categories] = useState<Array<{ name: string; image: string }>>(() => {
+    return [...initialCategories].sort((a, b) => {
+      const aChai = /chai|tea/i.test(a.name) ? 0 : 1;
+      const bChai = /chai|tea/i.test(b.name) ? 0 : 1;
+      return aChai - bChai;
+    });
+  });
   const [tableNumber, setTableNumber] = useState<string>(initialTable || "");
   const [showWelcomeIntro, setShowWelcomeIntro] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -996,14 +1002,14 @@ export default function MenuClient({
 
           {/* Categories Scroll */}
           <div className="py-1.5">
-            <div className="flex gap-3 overflow-x-auto px-4 pt-2.5 pb-2 scrollbar-none items-center">
+            <div className="flex gap-3 overflow-x-auto px-4 pt-2.5 pb-2 scrollbar-none items-start">
               {categories.map((cat) => {
                 const isActive = activeCategory === cat.name;
                 return (
                   <button
                     key={cat.name}
                     onClick={() => setActiveCategory(cat.name)}
-                    className="flex flex-col items-center gap-1.5 min-w-[62px] max-w-[76px] py-1 transition-all duration-200 group focus:outline-none shrink-0"
+                    className="flex flex-col items-center gap-1.5 w-[72px] py-1 transition-all duration-200 group focus:outline-none shrink-0"
                   >
                     <div className={`w-14 h-14 rounded-2xl overflow-hidden transition-all duration-200 menu-card p-0.5 border shadow-2xs ${isActive
                       ? "border-[var(--theme-primary)] ring-2 ring-[var(--theme-primary)] ring-offset-2 ring-offset-[var(--theme-bg)] shadow-sm"
@@ -1018,7 +1024,7 @@ export default function MenuClient({
                         }}
                       />
                     </div>
-                    <span className={`text-[11px] leading-tight text-center line-clamp-2 transition-colors duration-200 ${isActive ? "menu-text font-bold" : "menu-muted font-medium group-hover:opacity-100"
+                    <span className={`text-[11px] leading-tight text-center line-clamp-2 min-h-[28px] transition-colors duration-200 ${isActive ? "menu-text font-bold" : "menu-muted font-medium group-hover:opacity-100"
                       }`}>
                       {cat.name}
                     </span>
