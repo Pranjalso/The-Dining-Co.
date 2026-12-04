@@ -445,6 +445,11 @@ function OrderConfirmationContent({ menupages }: { menupages: string }) {
                 : 'bg-amber-50 border-amber-200 text-amber-700'
             }`}
           >
+            {orderTotal > 0 && (
+              <span className="text-xs text-stone-900 font-mono font-bold bg-white border border-[#E5DFD4] rounded-lg px-2.5 py-1">
+                Total: ₹{orderTotal}
+              </span>
+            )}
             {paymentStatus === 'completed' ? (
               <CheckCircle className="w-8 h-8" />
             ) : (
@@ -479,6 +484,11 @@ function OrderConfirmationContent({ menupages }: { menupages: string }) {
                 Table {tableNumber}
               </span>
             )}
+            {orderTotal > 0 && (
+              <span className="text-xs text-stone-900 font-mono font-bold bg-white border border-[#E5DFD4] rounded-lg px-2.5 py-1">
+                Total: ₹{orderTotal}
+              </span>
+            )}
             {paymentStatus === 'completed' ? (
               <span className="text-xs text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1 flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -490,124 +500,6 @@ function OrderConfirmationContent({ menupages }: { menupages: string }) {
                 Pay at Counter
               </span>
             )}
-          </motion.div>
-
-          {/* Payment Received Confirmation Banner */}
-          {paymentStatus === 'completed' && (
-            <motion.div
-              initial={{ opacity: 0, y: 8, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              className="w-full bg-emerald-50 border border-emerald-200 rounded-2xl p-4 mt-5 text-left flex items-start gap-3 shadow-sm"
-            >
-              <div className="w-9 h-9 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-700 flex-shrink-0 mt-0.5">
-                <CheckCircle2 className="w-5 h-5" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                  <h4 className="text-sm font-bold text-emerald-800">Payment Confirmed by Cafe</h4>
-                  {orderTotal > 0 && (
-                    <span className="text-xs font-mono font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md border border-emerald-200">
-                      ₹{orderTotal}
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs text-emerald-700 mt-0.5 leading-relaxed">
-                  Your payment has been received and confirmed by the counter. Kitchen is now preparing your food!
-                </p>
-              </div>
-            </motion.div>
-          )}
-
-          {/* Counter Payment Action Card (When awaiting payment) */}
-          {paymentStatus !== 'completed' && (
-            <motion.div
-              initial={{ opacity: 0, y: 8, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              className="w-full bg-gradient-to-br from-amber-50 to-orange-50/50 border-2 border-amber-300 rounded-2xl p-4.5 mt-5 text-left shadow-sm space-y-3"
-            >
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-800 flex-shrink-0 mt-0.5">
-                  <Store className="w-5 h-5 text-amber-700" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-1 flex-wrap">
-                    <h4 className="text-sm font-bold text-amber-950">
-                      Visit Counter to Confirm Order
-                    </h4>
-                    {orderTotal > 0 && (
-                      <span className="text-xs font-mono font-black text-amber-900 bg-amber-200/80 px-2 py-0.5 rounded-md border border-amber-300">
-                        ₹{orderTotal}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-amber-800 mt-0.5 leading-relaxed">
-                    Scan the counter QR or pay cash to begin food preparation.
-                  </p>
-                </div>
-              </div>
-
-              {/* 3 Step Visual Guide */}
-              <div className="bg-white/90 rounded-xl p-3 border border-amber-200/80 space-y-2 text-xs text-stone-700">
-                <div className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded-full bg-amber-500/20 text-amber-800 font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
-                  <span>Go to the counter and mention <strong>Order #{orderNumber}</strong>.</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded-full bg-amber-500/20 text-amber-800 font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
-                  <span>Scan the physical cafe QR standee with any UPI app (or pay Cash).</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded-full bg-amber-500/20 text-amber-800 font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
-                  <span>The owner confirms your payment on the portal & your screen will automatically update!</span>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-center gap-2 pt-1 text-[11px] text-amber-900 font-medium">
-                <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping" />
-                <span>Waiting for counter payment confirmation...</span>
-              </div>
-            </motion.div>
-          )}
-          
-          <motion.p 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-sm text-muted text-center mt-3 max-w-xs"
-          >
-            Your order has been placed successfully. We'll notify you when it's ready.
-          </motion.p>
-
-          {/* Wake Lock Screen Awake Badge */}
-          {isWakeLockActive && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="mt-3 inline-flex items-center gap-2 px-3 py-1 bg-amber-500/10 border border-amber-500/25 rounded-full text-[11px] font-bold text-amber-900 shadow-2xs"
-            >
-              <Eye className="w-3.5 h-3.5 text-amber-700 animate-pulse" />
-              <span>Screen kept awake for live food alerts</span>
-            </motion.div>
-          )}
-
-          {/* Estimated Time */}
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.25 }}
-            className="w-full menu-card border menu-border rounded-2xl p-4 mt-6 shadow-sm"
-          >
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-xl bg-[var(--theme-primary)]/10 flex items-center justify-center border border-[var(--theme-primary)]/20 flex-shrink-0 menu-primary-text">
-                <Clock className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="font-semibold menu-text mb-1">Estimated Time</h3>
-                <p className="text-xs menu-muted">
-                  Your order will be ready in approximately 15-20 minutes.
-                </p>
-              </div>
-            </div>
           </motion.div>
 
           {/* Kitchen Request / Special Instructions Note */}
@@ -732,20 +624,14 @@ function OrderConfirmationContent({ menupages }: { menupages: string }) {
           />
 
           {/* Actions */}
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="w-full space-y-3 mt-6"
-          >
+          <div className="w-full mt-5">
             <Link
-              href={`/${menupages}/menu?table=${encodeURIComponent(tableNumber || 'Table 4')}&from=order-more`}
-              className="block w-full bg-primary hover:bg-primary-hover text-white text-center py-3.5 rounded-xl font-bold transition-all duration-300 shadow-lg shadow-primary/20 hover:scale-[1.01] active:scale-[0.98]"
+              href={`/${menupages}/menu${tableNumber ? `?table=${encodeURIComponent(tableNumber)}` : ''}`}
+              className="block w-full bg-primary hover:bg-primary-hover text-white text-center py-3.5 rounded-xl font-bold text-sm transition-all shadow-sm active:scale-[0.98]"
             >
-              <ShoppingBag className="w-5 h-5 inline mr-2" />
-              {paymentStatus === 'completed' ? 'Order More' : 'Add More Items to Table Tab'}
+              Back to Menu
             </Link>
-          </motion.div>
+          </div>
 
           {/* Footer */}
           <motion.div 
