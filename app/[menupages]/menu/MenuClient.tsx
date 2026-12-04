@@ -95,11 +95,15 @@ export default function MenuClient({
   const [uniqueItemsCount, setUniqueItemsCount] = useState(0);
   const [items, setItems] = useState<MenuItem[]>(initialItems);
   const [categories] = useState<Array<{ name: string; image: string }>>(() => {
-    return [...initialCategories].sort((a, b) => {
-      const aChai = /chai|tea/i.test(a.name) ? 0 : 1;
-      const bChai = /chai|tea/i.test(b.name) ? 0 : 1;
-      return aChai - bChai;
-    });
+    const getCategoryOrder = (name: string) => {
+      if (/chai|tea/i.test(name)) return 0;
+      if (/fries/i.test(name)) return 1;
+      if (/sandwich/i.test(name)) return 2;
+      if (/noodle|noddle/i.test(name)) return 3;
+      if (/burger/i.test(name)) return 4;
+      return 5;
+    };
+    return [...initialCategories].sort((a, b) => getCategoryOrder(a.name) - getCategoryOrder(b.name));
   });
   const [tableNumber, setTableNumber] = useState<string>(initialTable || "");
   const [showWelcomeIntro, setShowWelcomeIntro] = useState<boolean>(() => {
@@ -1061,6 +1065,15 @@ export default function MenuClient({
               )}
               {!loadingCategory && items
                 .filter(item => item.category === activeCategory)
+                .sort((a, b) => {
+                  if (!/chai|tea/i.test(activeCategory)) return 0;
+                  const getChaiItemOrder = (item: typeof a) => {
+                    if (item.price === 15) return 0;
+                    if (/hot\s*coffee/i.test(item.name)) return 1;
+                    return 2;
+                  };
+                  return getChaiItemOrder(a) - getChaiItemOrder(b);
+                })
                 .map((item) => {
                   const qty = getQuantity(item.id);
 
