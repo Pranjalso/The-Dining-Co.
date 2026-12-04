@@ -603,8 +603,8 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
                         {paymentMethod === "upi" && <Check className="w-2.5 h-2.5 text-white stroke-[3]" />}
                       </span>
                     </div>
-                    <p className="text-xs font-bold text-stone-900 leading-snug">UPI at Counter</p>
-                    <p className="text-[10px] text-stone-500 mt-0.5">Scan Cafe Standee QR</p>
+                    <p className="text-xs font-bold text-stone-900 leading-snug">Pay Online</p>
+                    <p className="text-[10px] text-stone-500 mt-0.5">Scan QR / UPI App</p>
                   </button>
 
                   {/* Option 2: Cash at Counter */}
@@ -635,58 +635,109 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
                 </div>
               </div>
 
-              {/* ─── How Counter Confirmation Works Card ─── */}
-              <motion.div
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2 }}
-                className="bg-white border border-[#E5DFD4] rounded-2xl p-4 space-y-3 shadow-xs"
-              >
-                <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#E5DFD4]">
-                  <div className="w-8 h-8 rounded-xl bg-[#B8860B]/10 text-[#B8860B] flex items-center justify-center flex-shrink-0">
-                    <Store className="w-4 h-4" />
+              {/* ─── Payment Details Card (Online QR vs Cash at Counter) ─── */}
+              {paymentMethod === "upi" ? (
+                <motion.div
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="bg-white border border-[#E5DFD4] rounded-2xl p-4 space-y-3.5 shadow-xs text-center"
+                >
+                  <div className="flex items-center justify-between pb-2.5 border-b border-[#E5DFD4] text-left">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-xl bg-[#B8860B]/10 text-[#B8860B] flex items-center justify-center flex-shrink-0">
+                        <QrCode className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h4 className="text-xs font-bold text-stone-900">Scan & Pay ₹{total}</h4>
+                        <p className="text-[10px] text-stone-500">GPay, PhonePe, Paytm or any UPI app</p>
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      Instant
+                    </span>
                   </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-stone-900">
-                      {paymentMethod === "upi" ? "Scan QR & Pay at Cafe Counter" : "Pay Cash at Cafe Counter"}
-                    </h4>
-                    <p className="text-[10px] text-stone-500">Quick 3-step order confirmation</p>
-                  </div>
-                </div>
 
-                {/* 3 Step Visual Flow */}
-                <div className="space-y-2.5 text-xs">
-                  <div className="flex items-start gap-2.5">
-                    <span className="w-5 h-5 rounded-full bg-[#B8860B]/15 text-[#B8860B] font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+                  {activeQrCode ? (
+                    <div className="flex flex-col items-center space-y-2.5 py-1">
+                      <div className="p-2.5 bg-white border-2 border-[#B8860B]/25 rounded-2xl shadow-sm inline-block">
+                        <img
+                          src={activeQrCode}
+                          alt="UPI Payment QR Code"
+                          className="w-48 h-48 object-contain rounded-lg"
+                        />
+                      </div>
+                      {cafeUpiId && (
+                        <p className="text-[11px] font-mono text-stone-600 bg-stone-100 px-3 py-1 rounded-full">
+                          UPI: {cafeUpiId}
+                        </p>
+                      )}
+                      {upiDeepLink && (
+                        <a
+                          href={upiDeepLink}
+                          className="w-full py-2.5 px-4 rounded-xl bg-[#B8860B]/10 hover:bg-[#B8860B]/20 text-[#8B6508] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                        >
+                          <QrCode className="w-3.5 h-3.5" />
+                          <span>Open UPI App to Pay ₹{total}</span>
+                        </a>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-stone-500 py-4">
+                      QR Code not configured. Please pay at the counter.
+                    </p>
+                  )}
+
+                  <p className="text-[11px] text-stone-500 leading-relaxed pt-1 border-t border-[#E5DFD4]">
+                    Payment complete hone ke baad neeche <strong className="text-stone-800">&quot;I have Paid · Place Order&quot;</strong> par tap karein.
+                  </p>
+                </motion.div>
+              ) : (
+                <motion.div
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="bg-white border border-[#E5DFD4] rounded-2xl p-4 space-y-3 shadow-xs"
+                >
+                  <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#E5DFD4]">
+                    <div className="w-8 h-8 rounded-xl bg-[#B8860B]/10 text-[#B8860B] flex items-center justify-center flex-shrink-0">
+                      <Store className="w-4 h-4" />
+                    </div>
                     <div>
-                      <p className="font-semibold text-stone-800">Place Order</p>
-                      <p className="text-[11px] text-stone-500">Tap below to submit your order and get your Order #.</p>
+                      <h4 className="text-xs font-bold text-stone-900">Pay Cash at Cafe Counter</h4>
+                      <p className="text-[10px] text-stone-500">Quick 3-step order confirmation</p>
                     </div>
                   </div>
 
-                  <div className="flex items-start gap-2.5">
-                    <span className="w-5 h-5 rounded-full bg-[#B8860B]/15 text-[#B8860B] font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
-                    <div>
-                      <p className="font-semibold text-stone-800">
-                        {paymentMethod === "upi" ? "Scan QR Standee at Counter" : "Pay Cash at Counter"}
-                      </p>
-                      <p className="text-[11px] text-stone-500">
-                        {paymentMethod === "upi" 
-                          ? `Visit the counter and scan the physical QR standee for ₹${total} using any UPI app.` 
-                          : `Hand ₹${total} in cash to the cafe staff at the billing counter.`}
-                      </p>
+                  <div className="space-y-2.5 text-xs">
+                    <div className="flex items-start gap-2.5">
+                      <span className="w-5 h-5 rounded-full bg-[#B8860B]/15 text-[#B8860B] font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5">1</span>
+                      <div>
+                        <p className="font-semibold text-stone-800">Place Order</p>
+                        <p className="text-[11px] text-stone-500">Tap below to submit your order and get your Order #.</p>
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="flex items-start gap-2.5">
-                    <span className="w-5 h-5 rounded-full bg-[#B8860B]/15 text-[#B8860B] font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
-                    <div>
-                      <p className="font-semibold text-stone-800">Owner Confirms & Prepares Food</p>
-                      <p className="text-[11px] text-stone-500">The cafe owner confirms receipt on their portal and kitchen starts preparing your food!</p>
+                    <div className="flex items-start gap-2.5">
+                      <span className="w-5 h-5 rounded-full bg-[#B8860B]/15 text-[#B8860B] font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5">2</span>
+                      <div>
+                        <p className="font-semibold text-stone-800">Pay Cash at Counter</p>
+                        <p className="text-[11px] text-stone-500">
+                          Hand ₹{total} in cash to the cafe staff at the billing counter.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-2.5">
+                      <span className="w-5 h-5 rounded-full bg-[#B8860B]/15 text-[#B8860B] font-bold text-[11px] flex items-center justify-center flex-shrink-0 mt-0.5">3</span>
+                      <div>
+                        <p className="font-semibold text-stone-800">Owner Confirms & Prepares Food</p>
+                        <p className="text-[11px] text-stone-500">The cafe owner confirms receipt on their portal and kitchen starts preparing your food!</p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </motion.div>
+                </motion.div>
+              )}
 
               {/* ─── Collapsible Special Instructions ─── */}
               <div className="pt-1">
@@ -771,7 +822,11 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
                   Confirming Order...
                 </span>
               ) : (
-                <span>Place Order & Pay at Counter · ₹{total}</span>
+                <span>
+                  {paymentMethod === "upi"
+                    ? `I have Paid · Place Order · ₹${total}`
+                    : `Place Order & Pay Cash · ₹${total}`}
+                </span>
               )}
             </button>
           )}
