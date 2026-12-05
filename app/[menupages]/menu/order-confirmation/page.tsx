@@ -445,11 +445,6 @@ function OrderConfirmationContent({ menupages }: { menupages: string }) {
                 : 'bg-amber-50 border-amber-200 text-amber-700'
             }`}
           >
-            {orderTotal > 0 && (
-              <span className="text-xs text-stone-900 font-mono font-bold bg-white border border-[#E5DFD4] rounded-lg px-2.5 py-1">
-                Total: ₹{orderTotal}
-              </span>
-            )}
             {paymentStatus === 'completed' ? (
               <CheckCircle className="w-8 h-8" />
             ) : (
