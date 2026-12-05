@@ -279,7 +279,7 @@ export default function ItemCustomizationModal({
             disabled={!isValid}
             className={`px-6 py-3 rounded-2xl font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-all shadow-md cursor-pointer ${
               isValid
-                ? 'bg-gradient-to-r from-[#B8860B] to-[#9C7006] text-white hover:brightness-105 active:scale-95'
+                ? 'menu-primary-btn text-white hover:brightness-105 active:scale-95'
                 : 'bg-stone-200 text-stone-400 cursor-not-allowed'
             }`}
           >
