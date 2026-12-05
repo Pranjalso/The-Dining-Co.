@@ -167,7 +167,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // Fetch stats and check subscription using SWR
   const statsUrl = menupages ? `/api/orders/${menupages}?status=pending` : null;
   const { data: statsData } = useSWR(statsUrl, {
-    refreshInterval: 5000,
+    refreshInterval: 3000,
+    revalidateOnFocus: true,
+    dedupingInterval: 1500,
     onSuccess: (data) => {
       if (data.success && data.stats) {
         const count = data.stats.pending || 0;
@@ -410,6 +412,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <Link
                   key={href}
                   href={href}
+                  prefetch={true}
                   onClick={() => setSidebarOpen(false)}
                   className={`
                     relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 group
