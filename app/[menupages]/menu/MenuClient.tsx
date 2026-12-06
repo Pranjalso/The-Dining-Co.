@@ -98,10 +98,12 @@ export default function MenuClient({
     const getCategoryOrder = (name: string) => {
       if (/chai|tea/i.test(name)) return 0;
       if (/fries/i.test(name)) return 1;
-      if (/sandwich/i.test(name)) return 2;
-      if (/noodle|noddle/i.test(name)) return 3;
-      if (/burger/i.test(name)) return 4;
-      return 5;
+      if (/maggi/i.test(name)) return 2;
+      if (/momo/i.test(name)) return 3;
+      if (/sandwich/i.test(name)) return 4;
+      if (/noodle|noddle/i.test(name)) return 5;
+      if (/burger/i.test(name)) return 6;
+      return 7;
     };
     return [...initialCategories].sort((a, b) => getCategoryOrder(a.name) - getCategoryOrder(b.name));
   });
