@@ -288,7 +288,7 @@ export default function PaymentCompletedPage() {
   const getOrdersUrl = () => {
     if (!slug) return null;
 
-    let url = `/api/orders/${slug}?paymentStatus=completed`;
+    let url = `/api/orders/${slug}?paymentStatus=completed&limit=all`;
     const today = new Date();
     const todayStr = getTodayDateString();
 

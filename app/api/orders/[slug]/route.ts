@@ -56,9 +56,12 @@ export const GET = withCafeAccess(async (
       }
     }
 
+    const limitParam = searchParams.get('limit');
+    const queryLimit = limitParam === 'all' ? 0 : (Number(limitParam) > 0 ? Number(limitParam) : 100);
+
     const orders = await Order.find(query)
       .sort({ createdAt: -1 })
-      .limit(100);
+      .limit(queryLimit);
 
     // Get counts
     const pendingCount = await Order.countDocuments({
