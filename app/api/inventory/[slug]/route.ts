@@ -88,6 +88,57 @@ export async function POST(
   }
 }
 
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: { slug: string } }
+) {
+  try {
+    await connectDB();
+
+    const body = await req.json();
+    const { id, itemName, quantity, category, price, purchaseDate, notes } = body;
+
+    if (!id || !itemName || !quantity || price === undefined || price === null || Number(price) < 0) {
+      return NextResponse.json(
+        { success: false, message: 'ID, item name, quantity, and valid price are required' },
+        { status: 400 }
+      );
+    }
+
+    const parsedDate = purchaseDate ? new Date(purchaseDate) : new Date();
+
+    const updated = await InventoryItem.findOneAndUpdate(
+      { _id: id, cafeSlug: params.slug },
+      {
+        $set: {
+          itemName: String(itemName).trim(),
+          quantity: String(quantity).trim(),
+          category: category || 'Other',
+          price: Number(price),
+          purchaseDate: isNaN(parsedDate.getTime()) ? new Date() : parsedDate,
+          notes: notes ? String(notes).trim() : '',
+        },
+      },
+      { new: true }
+    );
+
+    if (!updated) {
+      return NextResponse.json(
+        { success: false, message: 'Inventory item not found' },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ success: true, data: updated });
+  } catch (error: any) {
+    console.error('Inventory PATCH error:', error);
+    return NextResponse.json(
+      { success: false, message: error?.message || 'Failed to update inventory item' },
+      { status: 500 }
+    );
+  }
+}
+
 export async function DELETE(
   req: NextRequest,
   { params }: { params: { slug: string } }
