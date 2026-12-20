@@ -70,6 +70,8 @@ export default function InventoryPage() {
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -222,13 +224,19 @@ export default function InventoryPage() {
     }
   };
 
-  const handleDelete = async (id: string, name: string) => {
-    if (!window.confirm(`Delete "${name}"?`)) return;
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      const res = await fetch(`/api/inventory/${slug}?id=${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/inventory/${slug}?id=${deleteTarget.id}`, { method: "DELETE" });
       const json = await res.json();
-      if (json.success) mutate();
-    } catch {}
+      if (json.success) {
+        setDeleteTarget(null);
+        mutate();
+      }
+    } catch {} finally {
+      setDeleting(false);
+    }
   };
 
   return (
@@ -439,7 +447,7 @@ export default function InventoryPage() {
                     Edit
                   </button>
                   <button
-                    onClick={() => handleDelete(item._id, item.itemName)}
+                    onClick={() => setDeleteTarget({ id: item._id, name: item.itemName })}
                     title="Delete entry"
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-border text-xs font-semibold text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition-colors cursor-pointer"
                   >
@@ -566,6 +574,43 @@ export default function InventoryPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {/* Custom Delete Confirmation Modal */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white border border-border rounded-2xl w-full max-w-sm p-5 shadow-xl space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 flex-shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-stone-900">Delete Stock Entry</h3>
+                <p className="text-xs text-stone-600 mt-1 leading-relaxed">
+                  Are you sure you want to delete <strong className="text-stone-900">{deleteTarget.name}</strong>? This action cannot be undone.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setDeleteTarget(null)}
+                className="px-4 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={handleDeleteConfirm}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold disabled:opacity-50"
+              >
+                {deleting ? "Deleting..." : "Delete"}
+              </button>
+            </div>
           </div>
         </div>
       )}
