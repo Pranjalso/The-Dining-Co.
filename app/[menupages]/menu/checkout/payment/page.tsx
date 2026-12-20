@@ -334,6 +334,67 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
   const activeTabRounds = tableTabData?.data?.totalRounds || 0;
   const primaryOrderNum = tableTabData?.data?.primaryOrderNumber;
 
+  const submitOrder = async (finalPaymentStatus: "pending" | "completed") => {
+    const payload = {
+      tableNumber: tableNumber.trim(),
+      paymentMethod,
+      paymentStatus: finalPaymentStatus,
+      specialInstructions: specialInstructions?.trim() || undefined,
+      notes: specialInstructions?.trim() || undefined,
+      discount,
+      discountCode: appliedPromo?.code || undefined,
+      parentOrderNumber: primaryOrderNum || undefined,
+      items: lines.map(l => ({
+        menuItemId: l.baseId || (l.id.includes('::') ? l.id.split('::')[0] : l.id),
+        name: l.name,
+        price: l.price,
+        quantity: l.qty,
+        selectedModifiers: l.selectedModifiers && l.selectedModifiers.length > 0 ? l.selectedModifiers : undefined,
+      })),
+    };
+    const res = await fetch(`/api/orders/${menupages}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (!res.ok || !json?.success) {
+      throw new Error(json?.message || "Failed to place order");
+    }
+    const order = json.data;
+    setOrderNumber(order.orderNumber);
+    try {
+      window.localStorage.setItem(`sd:latestOrder:${menupages}`, JSON.stringify({
+        orderNumber: order.orderNumber,
+        tableNumber: order.tableNumber,
+        orderId: order._id,
+        specialInstructions: order.specialInstructions || specialInstructions?.trim() || undefined,
+        status: 'pending',
+        createdAt: Date.now(),
+      }));
+      window.localStorage.removeItem(`sd:cart:${menupages}`);
+      window.localStorage.removeItem(`sd:checkoutLines:${menupages}`);
+      window.sessionStorage.removeItem(`sd:checkoutLines:${menupages}`);
+      window.sessionStorage.removeItem(`sd:appliedOffer:${menupages}`);
+    } catch { }
+
+    router.push(`/${menupages}/menu/order-confirmation?orderNumber=${order.orderNumber}&table=${encodeURIComponent(order.tableNumber)}`);
+  };
+
+  const loadRazorpayScript = () => {
+    return new Promise<boolean>((resolve) => {
+      if (typeof window !== "undefined" && (window as any).Razorpay) {
+        resolve(true);
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  };
+
   const handlePayment = async () => {
     if (!tableNumber.trim()) {
       setError("Please specify your table number");
@@ -346,54 +407,69 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
     }
     setProcessing(true);
     setError(null);
-    try {
-      const payload = {
-        tableNumber: tableNumber.trim(),
-        paymentMethod,
-        paymentStatus: "pending" as const,
-        specialInstructions: specialInstructions?.trim() || undefined,
-        notes: specialInstructions?.trim() || undefined,
-        discount,
-        discountCode: appliedPromo?.code || undefined,
-        parentOrderNumber: primaryOrderNum || undefined,
-        items: lines.map(l => ({
-          menuItemId: l.baseId || (l.id.includes('::') ? l.id.split('::')[0] : l.id),
-          name: l.name,
-          price: l.price,
-          quantity: l.qty,
-          selectedModifiers: l.selectedModifiers && l.selectedModifiers.length > 0 ? l.selectedModifiers : undefined,
-        })),
-      };
-      const res = await fetch(`/api/orders/${menupages}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const json = await res.json();
-      if (!res.ok || !json?.success) {
-        throw new Error(json?.message || "Failed to place order");
-      }
-      const order = json.data;
-      setOrderNumber(order.orderNumber);
-      try {
-        window.localStorage.setItem(`sd:latestOrder:${menupages}`, JSON.stringify({
-          orderNumber: order.orderNumber,
-          tableNumber: order.tableNumber,
-          orderId: order._id,
-          specialInstructions: order.specialInstructions || specialInstructions?.trim() || undefined,
-          status: 'pending',
-          createdAt: Date.now(),
-        }));
-        window.localStorage.removeItem(`sd:cart:${menupages}`);
-        window.localStorage.removeItem(`sd:checkoutLines:${menupages}`);
-        window.sessionStorage.removeItem(`sd:checkoutLines:${menupages}`);
-        window.sessionStorage.removeItem(`sd:appliedOffer:${menupages}`);
-      } catch { }
 
-      router.push(`/${menupages}/menu/order-confirmation?orderNumber=${order.orderNumber}&table=${encodeURIComponent(order.tableNumber)}`);
+    try {
+      if (paymentMethod === "upi" && total > 0) {
+        const orderRes = await fetch("/api/razorpay/order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ amount: total, receipt: `${menupages}_t${tableNumber.trim()}_${Date.now()}` }),
+        });
+
+        if (orderRes.ok) {
+          const orderData = await orderRes.json();
+          const loaded = await loadRazorpayScript();
+          if (!loaded) {
+            throw new Error("Failed to load Razorpay Checkout. Please check your internet.");
+          }
+
+          const rzpOptions = {
+            key: orderData.keyId,
+            amount: orderData.amount,
+            currency: orderData.currency || "INR",
+            name: cafeName,
+            description: `Table ${tableNumber.trim()} Order`,
+            order_id: orderData.orderId,
+            theme: { color: "#B8860B" },
+            handler: async (response: any) => {
+              try {
+                const verifyRes = await fetch("/api/razorpay/verify", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(response),
+                });
+                const verifyJson = await verifyRes.json();
+                if (!verifyRes.ok || !verifyJson.verified) {
+                  setError("Payment verification failed. Please contact staff.");
+                  setProcessing(false);
+                  return;
+                }
+                await submitOrder("completed");
+              } catch (err: any) {
+                setError(err?.message || "Failed to confirm order after payment");
+                setProcessing(false);
+              }
+            },
+            modal: {
+              ondismiss: () => {
+                setProcessing(false);
+              },
+            },
+          };
+
+          const rzp = new (window as any).Razorpay(rzpOptions);
+          rzp.on("payment.failed", (resp: any) => {
+            setError(resp?.error?.description || "Payment failed. Please try again.");
+            setProcessing(false);
+          });
+          rzp.open();
+          return;
+        }
+      }
+
+      await submitOrder("pending");
     } catch (e: any) {
       setError(e?.message || "Failed to process payment");
-    } finally {
       setProcessing(false);
     }
   };
@@ -718,12 +794,7 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
             </Link>
           ) : (
             <button
-              onClick={() => {
-                if (paymentMethod === "upi" && typeof window !== "undefined") {
-                  window.location.href = "upi://pay";
-                }
-                handlePayment();
-              }}
+              onClick={handlePayment}
               disabled={processing || lines.length === 0}
               className="w-full py-3.5 rounded-xl menu-primary-btn hover:brightness-110 text-white font-bold text-sm shadow-lg transition-all active:scale-[0.99] disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
             >
@@ -735,7 +806,7 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
               ) : (
                 <span>
                   {paymentMethod === "upi"
-                    ? `Open UPI App to Scan · ₹${total}`
+                    ? `Pay Online · ₹${total}`
                     : `Place Order · ₹${total}`}
                 </span>
               )}
