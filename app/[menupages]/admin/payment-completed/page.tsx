@@ -41,6 +41,7 @@ type Order = {
   total: number;
   paymentMethod: PaymentMethod;
   paymentStatus: "pending" | "completed" | "failed" | "refunded";
+  orderStatus?: string;
   items: OrderItem[];
   specialInstructions?: string;
   notes?: string;
@@ -62,7 +63,12 @@ function getYesterdayDateString() {
 }
 
 // Date filter options
-type DateFilterOption = "today" | "yesterday" | "7d" | "30d" | "overall" | "custom";
+type DateFilterOption = "today" | "yesterday" | "7d" | "30d" | "month" | "overall" | "custom";
+
+function getCurrentMonthString() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
 
 // ─── Component for Individual Order Card ───
 function OrderCard({ order, rating }: { order: Order; rating?: any }) {
@@ -274,6 +280,7 @@ export default function PaymentCompletedPage() {
   const [dateFilter, setDateFilter] = useState<DateFilterOption>("today");
   const [showDropdown, setShowDropdown] = useState(false);
   const [selectedDate, setSelectedDate] = useState(getTodayDateString());
+  const [selectedMonth, setSelectedMonth] = useState(getCurrentMonthString());
   
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -299,6 +306,14 @@ export default function PaymentCompletedPage() {
       const startDate = new Date(today);
       startDate.setDate(today.getDate() - 29);
       url += `&startDate=${startDate.toISOString().split('T')[0]}&endDate=${endDate.toISOString().split('T')[0]}`;
+    } else if (dateFilter === "month" && selectedMonth) {
+      const [yearStr, monthStr] = selectedMonth.split('-');
+      const year = Number(yearStr);
+      const month = Number(monthStr);
+      const startStr = `${yearStr}-${monthStr}-01`;
+      const lastDay = new Date(year, month, 0).getDate();
+      const endStr = `${yearStr}-${monthStr}-${String(lastDay).padStart(2, '0')}`;
+      url += `&startDate=${startStr}&endDate=${endStr}`;
     } else if (dateFilter === "overall") {
       // No date filters
     } else if (dateFilter === "today") {
@@ -423,8 +438,9 @@ export default function PaymentCompletedPage() {
     }
   };
 
-  // Filter orders based on search
+  // Filter orders based on search & exclude cancelled orders so revenue is 100% accurate
   const filteredOrders = orders.filter(order => {
+    if (order.orderStatus === "cancelled") return false;
     return searchTerm === "" || 
       order.orderNumber.toString().includes(searchTerm) ||
       order.tableNumber.toLowerCase().includes(searchTerm.toLowerCase());
@@ -448,6 +464,10 @@ export default function PaymentCompletedPage() {
     if (selectedDate === yesterday && dateFilter === "yesterday") return "Yesterday";
     if (dateFilter === "7d") return "Last 7 Days";
     if (dateFilter === "30d") return "Last 30 Days";
+    if (dateFilter === "month" && selectedMonth) {
+      const [y, m] = selectedMonth.split('-');
+      return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    }
     if (dateFilter === "overall") return "Overall";
     if (dateFilter === "custom" || selectedDate) {
       return new Date(selectedDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -500,6 +520,25 @@ export default function PaymentCompletedPage() {
             />
           </div>
 
+          {/* Month Picker */}
+          <div className="relative flex-1 sm:flex-none">
+            <input
+              type="month"
+              value={selectedMonth}
+              max={getCurrentMonthString()}
+              onChange={(e) => {
+                if (e.target.value) {
+                  setSelectedMonth(e.target.value);
+                  setDateFilter("month");
+                }
+              }}
+              aria-label="Filter by month"
+              className={`w-full sm:w-[140px] px-3 py-2 bg-[#FBF8F3] border rounded-xl text-xs text-text focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-300 hover:border-primary ${
+                dateFilter === "month" ? "border-primary font-semibold" : "border-border"
+              }`}
+            />
+          </div>
+
           {/* Date Filter Dropdown */}
           <div className="relative flex-1 sm:flex-none" ref={dropdownRef}>
             <button 
@@ -522,6 +561,7 @@ export default function PaymentCompletedPage() {
                     { value: "yesterday", label: "Yesterday" },
                     { value: "7d", label: "Last 7 Days" },
                     { value: "30d", label: "Last 30 Days" },
+                    { value: "month", label: "This Month" },
                     { value: "overall", label: "Overall" },
                   ].map((option) => (
                     <button
