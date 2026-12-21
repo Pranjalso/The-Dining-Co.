@@ -355,35 +355,43 @@ export default function InventoryPage() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
-        <div className="bg-[#FBF8F3] border border-border rounded-2xl p-4 shadow-sm">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-xs font-semibold text-muted">Total Stock Expense</span>
-            <IndianRupee className="w-4 h-4 text-primary" />
+        <div className="bg-white border border-border/80 rounded-2xl p-4 sm:p-5 shadow-xs flex items-center justify-between gap-3">
+          <div>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">Total Stock Expense</span>
+            <p className="text-2xl font-extrabold text-text tracking-tight mt-1">
+              ₹{totalSpend.toLocaleString("en-IN", { maximumFractionDigits: 2 })}
+            </p>
+            <p className="text-[11px] text-muted mt-0.5">{getDateFilterDisplay()}</p>
           </div>
-          <p className="text-2xl font-extrabold text-text tracking-tight">₹{totalSpend.toFixed(2)}</p>
-          <p className="text-[11px] text-muted mt-0.5">{getDateFilterDisplay()}</p>
+          <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary flex-shrink-0">
+            <IndianRupee className="w-5 h-5" />
+          </div>
         </div>
 
-        <div className="bg-[#FBF8F3] border border-border rounded-2xl p-4 shadow-sm">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-xs font-semibold text-muted">Total Entries</span>
-            <Package className="w-4 h-4 text-primary" />
+        <div className="bg-white border border-border/80 rounded-2xl p-4 sm:p-5 shadow-xs flex items-center justify-between gap-3">
+          <div>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">Total Entries</span>
+            <p className="text-2xl font-extrabold text-text tracking-tight mt-1">{filteredItems.length}</p>
+            <p className="text-[11px] text-muted mt-0.5">purchases logged</p>
           </div>
-          <p className="text-2xl font-extrabold text-text tracking-tight">{filteredItems.length}</p>
-          <p className="text-[11px] text-muted mt-0.5">purchases logged</p>
+          <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary flex-shrink-0">
+            <Package className="w-5 h-5" />
+          </div>
         </div>
 
-        <div className="bg-[#FBF8F3] border border-border rounded-2xl p-4 shadow-sm">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-xs font-semibold text-muted">Top Category</span>
-            <Tag className="w-4 h-4 text-primary" />
+        <div className="bg-white border border-border/80 rounded-2xl p-4 sm:p-5 shadow-xs flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">Top Category</span>
+            <p className="text-xl font-extrabold text-text tracking-tight truncate mt-1">
+              {topCategory ? topCategory[0] : "—"}
+            </p>
+            <p className="text-[11px] text-muted mt-0.5">
+              {topCategory ? `₹${topCategory[1].toLocaleString("en-IN", { maximumFractionDigits: 2 })} spent` : "No entries yet"}
+            </p>
           </div>
-          <p className="text-xl font-extrabold text-text tracking-tight truncate">
-            {topCategory ? topCategory[0] : "—"}
-          </p>
-          <p className="text-[11px] text-muted mt-0.5">
-            {topCategory ? `₹${topCategory[1].toFixed(2)} spent` : "No entries yet"}
-          </p>
+          <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary flex-shrink-0">
+            <Tag className="w-5 h-5" />
+          </div>
         </div>
       </div>
 
