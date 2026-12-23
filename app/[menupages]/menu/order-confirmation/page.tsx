@@ -204,6 +204,15 @@ function OrderConfirmationContent({ menupages }: { menupages: string }) {
             if (!acknowledged) {
               hasNotifiedPrepared.current = true;
               setShowPreparedAlert(true);
+              if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator) {
+                navigator.serviceWorker.ready.then((reg) => {
+                  reg.showNotification(`Order #${orderNumber} is Ready!`, {
+                    body: `Table ${tableNumber || ''} — Your food is ready to be served!`,
+                    icon: '/icon-512.png',
+                    tag: `order-ready-${orderNumber}`,
+                  } as any);
+                }).catch(() => {});
+              }
             }
           } catch {}
         }
@@ -258,6 +267,15 @@ function OrderConfirmationContent({ menupages }: { menupages: string }) {
             if (!acknowledged) {
               hasNotifiedPrepared.current = true;
               setShowPreparedAlert(true);
+              if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator) {
+                navigator.serviceWorker.ready.then((reg) => {
+                  reg.showNotification(`Order #${orderNumber} is Ready!`, {
+                    body: `Table ${tableNumber || ''} — Your food is ready to be served!`,
+                    icon: '/icon-512.png',
+                    tag: `order-ready-${orderNumber}`,
+                  } as any);
+                }).catch(() => {});
+              }
             }
           } catch {}
         }

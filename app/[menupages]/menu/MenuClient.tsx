@@ -174,6 +174,17 @@ export default function MenuClient({
     }
   }, [cafePublicData]);
 
+  // Register Service Worker & request notification permission on menu open
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {});
+    }
+  }, []);
+
   const effectiveCafeName = cafeName || cafePublicData?.data?.cafeName || menupages;
 
   // Smooth 2.2-Second timer for Namaste Welcome Intro (zero interval overhead)
