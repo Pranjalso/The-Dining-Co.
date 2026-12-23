@@ -462,6 +462,40 @@ export default function DashboardPage() {
         </div>
       </div>
 
+      {/* ─── Top Selling Items ─── */}
+      {Array.isArray(data?.topSellingItems) && data.topSellingItems.length > 0 && (
+        <div className="menu-card border menu-border rounded-2xl p-5 sm:p-6 shadow-sm mt-6 sm:mt-8">
+          <div className="flex items-center justify-between gap-3 pb-4 border-b menu-border">
+            <div>
+              <h2 className="text-base sm:text-lg font-bold menu-text">Top Selling Items</h2>
+              <p className="text-xs menu-muted">Most ordered items for the selected period</p>
+            </div>
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary">
+              Top {data.topSellingItems.length}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-4">
+            {data.topSellingItems.map((item: { name: string; quantity: number; revenue: number }, idx: number) => (
+              <div
+                key={item.name}
+                className="bg-white/80 border border-border rounded-xl p-3.5 flex flex-col justify-between gap-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
+                    #{idx + 1}
+                  </span>
+                  <span className="text-xs font-bold text-text">{item.quantity} sold</span>
+                </div>
+                <p className="text-sm font-bold text-text truncate" title={item.name}>
+                  {item.name}
+                </p>
+                <p className="text-xs font-mono text-muted">₹{Number(item.revenue).toLocaleString("en-IN")}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* ─── Customer Ratings & Feedback Spotlight ─── */}
       <div className="menu-card border menu-border rounded-2xl p-5 sm:p-6 shadow-sm mt-6 sm:mt-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b menu-border">

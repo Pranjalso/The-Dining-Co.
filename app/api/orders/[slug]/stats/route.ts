@@ -183,10 +183,34 @@ export const GET = withCafeAccess(async (
       }
     }
 
+    // Top 5 selling items for the selected period (excluding cancelled orders)
+    const topSellingItems = await Order.aggregate([
+      { $match: { ...query, orderStatus: { $ne: 'cancelled' } } },
+      { $unwind: '$items' },
+      {
+        $group: {
+          _id: '$items.name',
+          quantity: { $sum: '$items.quantity' },
+          revenue: { $sum: { $multiply: ['$items.price', '$items.quantity'] } },
+        },
+      },
+      { $sort: { quantity: -1 } },
+      { $limit: 5 },
+      {
+        $project: {
+          _id: 0,
+          name: '$_id',
+          quantity: 1,
+          revenue: 1,
+        },
+      },
+    ]);
+
     return NextResponse.json({
       success: true,
       stats,
-      chartData
+      chartData,
+      topSellingItems,
     });
 
   } catch (error) {
