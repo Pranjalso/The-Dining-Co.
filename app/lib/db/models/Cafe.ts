@@ -22,6 +22,7 @@ export interface ICafeDocument extends Document {
   upiId?: string;
   tables?: string[];
   theme?: 'warm-beige' | 'red-black' | 'light-green-creme';
+  googleReviewUrl?: string;
 }
 
 const CafeSchema = new Schema<ICafeDocument>(
@@ -126,6 +127,11 @@ const CafeSchema = new Schema<ICafeDocument>(
       type: String,
       enum: ['warm-beige', 'red-black', 'light-green-creme'],
       default: 'warm-beige',
+    },
+    googleReviewUrl: {
+      type: String,
+      default: '',
+      trim: true,
     },
   },
   {

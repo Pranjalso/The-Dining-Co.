@@ -10,7 +10,7 @@ export async function GET(
   try {
     await connectDB();
 
-    const cafe = await Cafe.findOne({ slug: params.slug }).select('slug cafeName isActive endDate subscriptionPlan taxRate showTax upiQrCode upiId tables theme');
+    const cafe = await Cafe.findOne({ slug: params.slug }).select('slug cafeName isActive endDate subscriptionPlan taxRate showTax upiQrCode upiId tables theme googleReviewUrl');
 
     if (!cafe) {
       return NextResponse.json(
@@ -54,6 +54,7 @@ export async function GET(
         upiId: cafe.upiId || null,
         tables: cafe.tables || [],
         theme: cafe.theme || 'warm-beige',
+        googleReviewUrl: cafe.googleReviewUrl || null,
       },
     });
   } catch (error: any) {
