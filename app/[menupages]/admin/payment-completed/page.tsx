@@ -16,7 +16,8 @@ import {
   Loader2, 
   CalendarDays, 
   MessageSquare,
-  Star
+  Star,
+  MessageCircle
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import useSWR, { mutate } from "swr";
@@ -144,6 +145,22 @@ function OrderCard({ order, rating }: { order: Order; rating?: any }) {
             <span className="font-extrabold text-text text-xs sm:text-lg tracking-tight">
               ₹{order.total.toFixed(2)}
             </span>
+            <button
+              type="button"
+              onClick={() => {
+                const itemsText = order.items
+                  .map((it) => `${it.quantity}x ${it.name} — ₹${(it.price * it.quantity).toFixed(0)}`)
+                  .join("\n");
+                const billText = `*Order #${order.orderNumber}* (Table ${order.tableNumber})\n\n${itemsText}\n\n*Total: ₹${order.total.toFixed(2)}* (${order.paymentMethod === "upi" ? "UPI" : "Cash"} · Paid)\nThank you for dining with us!`;
+                const phone = (order as any).customerPhone?.replace(/\D/g, "");
+                const target = phone && phone.length >= 10 ? `91${phone.slice(-10)}` : "";
+                window.open(`https://wa.me/${target}?text=${encodeURIComponent(billText)}`, "_blank", "noopener,noreferrer");
+              }}
+              className="mt-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] sm:text-xs font-semibold transition-colors cursor-pointer"
+            >
+              <MessageCircle size={12} />
+              WhatsApp Bill
+            </button>
           </div>
         </div>
       </div>
