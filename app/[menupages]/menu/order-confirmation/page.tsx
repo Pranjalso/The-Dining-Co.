@@ -81,6 +81,19 @@ function OrderConfirmationContent({ menupages }: { menupages: string }) {
   const [rejectionMessage, setRejectionMessage] = useState<string>('');
   const [showPaymentModal, setShowPaymentModal] = useState<boolean>(false);
   const [showPreparedAlert, setShowPreparedAlert] = useState<boolean>(false);
+  const [googleReviewUrl, setGoogleReviewUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!menupages) return;
+    fetch(`/api/cafes/${menupages}/public`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.success && d?.data?.googleReviewUrl) {
+          setGoogleReviewUrl(d.data.googleReviewUrl);
+        }
+      })
+      .catch(() => {});
+  }, [menupages]);
   const [isWakeLockActive, setIsWakeLockActive] = useState<boolean>(false);
   const wakeLockSentinelRef = useRef<any>(null);
   const hasNotifiedPayment = useRef<boolean>(false);
@@ -528,6 +541,20 @@ function OrderConfirmationContent({ menupages }: { menupages: string }) {
               className="mt-6"
             />
           </div>
+
+          {/* Google Review Button */}
+          {googleReviewUrl && (
+            <div className="w-full mt-3">
+              <a
+                href={googleReviewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block w-full bg-white hover:bg-stone-50 border border-[#E5DFD4] text-stone-800 text-center py-3 rounded-xl font-bold text-xs shadow-xs transition-all active:scale-[0.98]"
+              >
+                ⭐ Rate Us on Google
+              </a>
+            </div>
+          )}
 
           {/* Real-time Payment Received Pop-up Modal */}
           <AnimatePresence>
