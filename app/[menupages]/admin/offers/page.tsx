@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import useSWR, { mutate } from "swr";
@@ -182,6 +182,50 @@ export default function CafeOffersAdminPage() {
   // 1) Category Tab
   // 2) Status Filter
   // 3) Search Query
+  const [broadcastTitle, setBroadcastTitle] = useState("");
+  const [broadcastBody, setBroadcastBody] = useState("");
+  const [sendingBroadcast, setSendingBroadcast] = useState(false);
+  const [broadcastResult, setBroadcastResult] = useState<string | null>(null);
+  const [subscriberCount, setSubscriberCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    const cafeSlug = params?.menupages as string;
+    if (!cafeSlug) return;
+    fetch(`/api/push/broadcast?slug=${cafeSlug}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.success) setSubscriberCount(d.subscriberCount ?? 0);
+      })
+      .catch(() => {});
+  }, [params?.menupages]);
+
+  const handleSendBroadcast = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cafeSlug = params?.menupages as string;
+    if (!cafeSlug || !broadcastTitle.trim() || !broadcastBody.trim()) return;
+    setSendingBroadcast(true);
+    setBroadcastResult(null);
+    try {
+      const res = await fetch("/api/push/broadcast", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cafeSlug, title: broadcastTitle.trim(), body: broadcastBody.trim() }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        setBroadcastResult(`Sent to ${json.sent} of ${json.total} subscribed customers!`);
+        setBroadcastTitle("");
+        setBroadcastBody("");
+      } else {
+        setBroadcastResult(json.message || "Failed to send notification.");
+      }
+    } catch {
+      setBroadcastResult("Network error while sending.");
+    } finally {
+      setSendingBroadcast(false);
+    }
+  };
+
   const filteredOffers = useMemo(() => {
     return offers.filter((offer) => {
       // 1. Category Tab Filter
@@ -674,7 +718,53 @@ export default function CafeOffersAdminPage() {
         </div>
       ) : (
         /* Offer Cards Grid */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <>
+          <div className="bg-white border border-[#E5DFD4] rounded-2xl p-4 sm:p-5 mb-6 shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 className="text-sm sm:text-base font-bold text-[#1C1917]">
+                  Send Push Notification to Customers
+                </h2>
+                <p className="text-xs text-stone-500">
+                  Send instant offer alerts to all subscribed customers&apos; phones.
+                </p>
+              </div>
+              {subscriberCount !== null && (
+                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 self-start sm:self-auto">
+                  {subscriberCount} subscribed
+                </span>
+              )}
+            </div>
+            <form onSubmit={handleSendBroadcast} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <input
+                type="text"
+                required
+                placeholder="Title (e.g. Aaj shaam Chai + Fries ₹49!)"
+                value={broadcastTitle}
+                onChange={(e) => setBroadcastTitle(e.target.value)}
+                className="sm:col-span-4 px-3 py-2 border border-[#E5DFD4] rounded-xl text-xs focus:border-[#B8860B] outline-none"
+              />
+              <input
+                type="text"
+                required
+                placeholder="Message (e.g. Valid today 5 PM - 8 PM. Visit now!)"
+                value={broadcastBody}
+                onChange={(e) => setBroadcastBody(e.target.value)}
+                className="sm:col-span-6 px-3 py-2 border border-[#E5DFD4] rounded-xl text-xs focus:border-[#B8860B] outline-none"
+              />
+              <button
+                type="submit"
+                disabled={sendingBroadcast}
+                className="sm:col-span-2 px-4 py-2 rounded-xl bg-[#B8860B] hover:bg-[#9C7006] text-white text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                {sendingBroadcast ? "Sending..." : "Send Now"}
+              </button>
+            </form>
+            {broadcastResult && (
+              <p className="text-xs font-semibold text-emerald-700 mt-2">{broadcastResult}</p>
+            )}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredOffers.map((offer) => {
             const isToggling = togglingId === offer._id;
             const typeConfig = OFFER_TYPES.find((t) => t.id === offer.discountType) || OFFER_TYPES[0];
@@ -806,6 +896,7 @@ export default function CafeOffersAdminPage() {
             );
           })}
         </div>
+        </>
       )}
 
       {/* ─── Create / Edit Offer Modal ─── */}
