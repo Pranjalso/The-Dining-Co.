@@ -174,16 +174,47 @@ export default function MenuClient({
     }
   }, [cafePublicData]);
 
-  // Register Service Worker & request notification permission on menu open
+  // Register Service Worker, request notification permission, and save Web Push subscription
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
-    }
-    if ('Notification' in window && Notification.permission === 'default') {
-      Notification.requestPermission().catch(() => {});
-    }
-  }, []);
+    if (typeof window === 'undefined' || !menupages) return;
+
+    const subscribePush = async () => {
+      try {
+        if (!('serviceWorker' in navigator) || !('Notification' in window)) return;
+        const reg = await navigator.serviceWorker.register('/sw.js');
+        let perm = Notification.permission;
+        if (perm === 'default') {
+          perm = await Notification.requestPermission();
+        }
+        if (perm !== 'granted' || !('PushManager' in window)) return;
+
+        const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+        if (!vapidKey) return;
+
+        const readyReg = await navigator.serviceWorker.ready;
+        let sub = await readyReg.pushManager.getSubscription();
+        if (!sub) {
+          const padding = '='.repeat((4 - (vapidKey.length % 4)) % 4);
+          const base64 = (vapidKey + padding).replace(/-/g, '+').replace(/_/g, '/');
+          const rawData = window.atob(base64);
+          const outputArray = new Uint8Array(rawData.length);
+          for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+          sub = await readyReg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: outputArray,
+          });
+        }
+
+        await fetch('/api/push/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cafeSlug: menupages, subscription: sub.toJSON() }),
+        });
+      } catch {}
+    };
+
+    subscribePush();
+  }, [menupages]);
 
   const effectiveCafeName = cafeName || cafePublicData?.data?.cafeName || menupages;
 
