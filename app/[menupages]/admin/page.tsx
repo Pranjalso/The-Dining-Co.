@@ -475,23 +475,42 @@ export default function DashboardPage() {
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-4">
-            {data.topSellingItems.map((item: { name: string; quantity: number; revenue: number }, idx: number) => (
-              <div
-                key={item.name}
-                className="bg-white/80 border border-border rounded-xl p-3.5 flex flex-col justify-between gap-2"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                    #{idx + 1}
-                  </span>
-                  <span className="text-xs font-bold text-text">{item.quantity} sold</span>
-                </div>
-                <p className="text-sm font-bold text-text truncate" title={item.name}>
-                  {item.name}
-                </p>
-                <p className="text-xs font-mono text-muted">₹{Number(item.revenue).toLocaleString("en-IN")}</p>
-              </div>
-            ))}
+            {(() => {
+              const maxQty = Math.max(...data.topSellingItems.map((i: any) => i.quantity || 1), 1);
+              return data.topSellingItems.map((item: { name: string; quantity: number; revenue: number }, idx: number) => {
+                const pct = Math.max(12, Math.round((item.quantity / maxQty) * 100));
+                const badgeStyle =
+                  idx === 0
+                    ? "bg-amber-100 text-amber-800 border-amber-300"
+                    : idx === 1
+                    ? "bg-stone-200 text-stone-700 border-stone-300"
+                    : idx === 2
+                    ? "bg-orange-100 text-orange-800 border-orange-300"
+                    : "bg-primary/10 text-primary border-primary/20";
+                return (
+                  <div
+                    key={item.name}
+                    className="bg-white border border-border/80 rounded-xl p-3.5 shadow-xs hover:shadow-sm hover:border-primary/40 transition-all flex flex-col justify-between gap-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${badgeStyle}`}>
+                        #{idx + 1}
+                      </span>
+                      <span className="text-xs font-bold text-text">{item.quantity} sold</span>
+                    </div>
+                    <p className="text-sm font-bold text-text truncate" title={item.name}>
+                      {item.name}
+                    </p>
+                    <div className="space-y-1">
+                      <div className="w-full h-1.5 bg-stone-100 rounded-full overflow-hidden">
+                        <div className="h-full bg-primary rounded-full" style={{ width: `${pct}%` }} />
+                      </div>
+                      <p className="text-xs font-mono text-muted">₹{Number(item.revenue).toLocaleString("en-IN")}</p>
+                    </div>
+                  </div>
+                );
+              });
+            })()}
           </div>
         </div>
       )}
