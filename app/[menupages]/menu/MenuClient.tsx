@@ -1132,7 +1132,7 @@ export default function MenuClient({
                             </p>
                           )}
                           <div className="flex items-center gap-2 mt-1">
-                            <p className="text-sm sm:text-base font-black menu-text font-price tabular-nums">
+                            <p className="text-sm sm:text-base font-black menu-primary-text font-price tabular-nums">
                               ₹{item.price}
                             </p>
                             {menupages?.toLowerCase().includes("ignite-aeros") &&
