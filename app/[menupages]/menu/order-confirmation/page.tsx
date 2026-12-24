@@ -565,8 +565,6 @@ function OrderConfirmationContent({ menupages }: { menupages: string }) {
             <div className="w-full mt-3">
               <a
                 href={googleReviewUrl}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="block w-full bg-white hover:bg-stone-50 border border-[#E5DFD4] text-stone-800 text-center py-3 rounded-xl font-bold text-xs shadow-xs transition-all active:scale-[0.98]"
               >
                 ⭐ Rate Us on Google
