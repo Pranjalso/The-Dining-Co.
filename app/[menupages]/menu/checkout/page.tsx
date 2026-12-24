@@ -490,8 +490,27 @@ export default function CheckoutPage() {
 
         <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-32">
           {isLoading ? (
-            <div className="flex items-center justify-center py-16">
-              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            <div className="space-y-4 animate-pulse">
+              <div className="h-10 rounded-xl bg-stone-200/70" />
+              <div className="menu-card border menu-border rounded-2xl p-4 space-y-3">
+                <div className="w-32 h-4 rounded bg-stone-200/80" />
+                {[1, 2].map((i) => (
+                  <div key={i} className="flex items-center justify-between gap-3 pt-1">
+                    <div className="flex items-center gap-3 flex-1">
+                      <div className="w-14 h-14 rounded-xl bg-stone-200/75 shrink-0" />
+                      <div className="space-y-2 flex-1">
+                        <div className="w-3/4 h-3.5 rounded bg-stone-200/80" />
+                        <div className="w-16 h-3 rounded bg-stone-200/60" />
+                      </div>
+                    </div>
+                    <div className="w-20 h-8 rounded-xl bg-stone-200/75 shrink-0" />
+                  </div>
+                ))}
+              </div>
+              <div className="menu-card border menu-border rounded-2xl p-4 space-y-2.5">
+                <div className="w-28 h-4 rounded bg-stone-200/80" />
+                <div className="w-full h-10 rounded-xl bg-stone-200/60" />
+              </div>
             </div>
           ) : lines.length === 0 && !successOrder ? (
             <motion.div 
