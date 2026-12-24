@@ -434,6 +434,20 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
               contact: "9999999999",
               email: "guest@thediningco.com",
             },
+            config: {
+              display: {
+                blocks: {
+                  upi: {
+                    name: "Pay via UPI",
+                    instruments: [{ method: "upi" }],
+                  },
+                },
+                sequence: ["block.upi"],
+                preferences: {
+                  show_default_blocks: false,
+                },
+              },
+            },
             theme: { color: "#B8860B" },
             handler: async (response: any) => {
               try {
