@@ -1086,9 +1086,22 @@ export default function MenuClient({
             </div>
             <div className="space-y-2.5">
               {loadingCategory && (
-                <div className="text-xs menu-muted py-6 text-center menu-card rounded-xl border menu-border">
-                  <Loader2 className="w-5 h-5 animate-spin mx-auto mb-1.5 menu-primary-text" />
-                  Loading {activeCategory}…
+                <div className="space-y-2.5 animate-pulse">
+                  {[1, 2, 3, 4].map((i) => (
+                    <div
+                      key={i}
+                      className="menu-card border menu-border rounded-2xl p-3 flex items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3 flex-1">
+                        <div className="w-16 h-16 rounded-xl bg-stone-200/75 shrink-0" />
+                        <div className="space-y-2 flex-1">
+                          <div className="w-3/4 h-3.5 rounded bg-stone-200/80" />
+                          <div className="w-14 h-3.5 rounded bg-stone-200/70" />
+                        </div>
+                      </div>
+                      <div className="w-16 h-8 rounded-xl bg-stone-200/75 shrink-0" />
+                    </div>
+                  ))}
                 </div>
               )}
               {!loadingCategory && items
