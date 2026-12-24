@@ -108,23 +108,7 @@ export default function MenuClient({
   const [uniqueItemsCount, setUniqueItemsCount] = useState(0);
   const [items, setItems] = useState<MenuItem[]>(initialItems);
   const [tableNumber, setTableNumber] = useState<string>(initialTable || "");
-  const [showWelcomeIntro, setShowWelcomeIntro] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    try {
-      const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get('from') === 'order-more' || urlParams.has('skipWelcome')) {
-        return false;
-      }
-      const isExplicitScan = urlParams.has('scan');
-      const alreadyWelcomed = window.sessionStorage.getItem(`sd:welcomed:${menupages}`);
-      if (alreadyWelcomed && !isExplicitScan) {
-        return false;
-      }
-      return true;
-    } catch {
-      return false;
-    }
-  });
+  const [showWelcomeIntro, setShowWelcomeIntro] = useState<boolean>(false);
   const [rejectedAlert, setRejectedAlert] = useState<{
     orderNumber: string | number;
     tableNumber: string;
