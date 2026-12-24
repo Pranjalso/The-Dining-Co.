@@ -430,6 +430,10 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
             name: cafeName,
             description: `Table ${tableNumber.trim()} Order`,
             order_id: orderData.orderId,
+            prefill: {
+              contact: "9999999999",
+              email: "guest@thediningco.com",
+            },
             theme: { color: "#B8860B" },
             handler: async (response: any) => {
               try {
@@ -475,8 +479,8 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
   };
 
   return (
-    <div className="min-h-screen menu-container text-text flex flex-col justify-between">
-      <div className="max-w-md w-full mx-auto min-h-screen flex flex-col menu-container border-x menu-border shadow-xl">
+    <div className="h-[100dvh] overflow-hidden menu-container text-text flex flex-col">
+      <div className="max-w-md w-full mx-auto h-full flex flex-col menu-container border-x menu-border shadow-xl overflow-hidden">
 
         {/* ─── Navigation Header ─── */}
         <header className="sticky top-0 z-20 menu-header/95 backdrop-blur-xl border-b menu-border px-4 py-3 flex items-center justify-between">
@@ -784,7 +788,7 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
         </main>
 
         {/* ─── Sticky Footer ─── */}
-        <footer className="sticky bottom-0 menu-card/95 backdrop-blur-xl border-t menu-border p-4 space-y-2 shadow-2xl">
+        <footer className="shrink-0 menu-card/95 backdrop-blur-xl border-t menu-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-2 shadow-2xl">
           {lines.length === 0 ? (
             <Link
               href={`/${menupages}/menu`}
