@@ -91,9 +91,6 @@ export default function MenuClient({
 }: MenuClientProps) {
   const router = useRouter();
   const [quantities, setQuantities] = useState<Record<string | number, number>>({});
-  const [activeCategory, setActiveCategory] = useState<string>(initialCategories[0]?.name || "");
-  const [uniqueItemsCount, setUniqueItemsCount] = useState(0);
-  const [items, setItems] = useState<MenuItem[]>(initialItems);
   const [categories] = useState<Array<{ name: string; image: string }>>(() => {
     const getCategoryOrder = (name: string) => {
       if (/chai|tea/i.test(name)) return 0;
@@ -107,6 +104,9 @@ export default function MenuClient({
     };
     return [...initialCategories].sort((a, b) => getCategoryOrder(a.name) - getCategoryOrder(b.name));
   });
+  const [activeCategory, setActiveCategory] = useState<string>(() => categories[0]?.name || "");
+  const [uniqueItemsCount, setUniqueItemsCount] = useState(0);
+  const [items, setItems] = useState<MenuItem[]>(initialItems);
   const [tableNumber, setTableNumber] = useState<string>(initialTable || "");
   const [showWelcomeIntro, setShowWelcomeIntro] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
