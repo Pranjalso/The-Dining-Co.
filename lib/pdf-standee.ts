@@ -958,7 +958,8 @@ export function printMiniStandeesInIsolatedFrame(
           }
           .portrait-grid {
             display: grid;
-            grid-template-columns: repeat(3, 57.5mm);
+            grid-template-columns: repeat(2, 68mm);
+            gap: 8mm;
             grid-template-rows: repeat(3, 88mm);
             gap: 2mm;
             justify-content: center;
