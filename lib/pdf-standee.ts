@@ -868,46 +868,19 @@ export function printMiniStandeesInIsolatedFrame(
       const cardsHtml = pageItems
         .map((item) => {
           const badgeText = formatTableBadge(item.tableLabel);
-          if (isPortrait) {
-            return `
-              <div class="mini-card-portrait">
-                <div class="cut-corner tl"></div>
-                <div class="cut-corner tr"></div>
-                <div class="cut-corner bl"></div>
-                <div class="cut-corner br"></div>
-                <div class="cut-label">✂ CUT (57.5 × 88 mm)</div>
-
-                <div class="inner-window-portrait">
-                  <div class="mini-table-title">${escapeHtml(badgeText.toUpperCase())}</div>
-
-                  <div class="mini-qr-box">
-                    <svg viewBox="0 0 ${item.qrViewBoxSize} ${item.qrViewBoxSize}" class="mini-qr-svg" fill="#000000">
-                      <path d="${item.qrSvgPath}" />
-                    </svg>
-                  </div>
-                </div>
+          return `
+            <div class="mini-card-portrait" style="width:68mm;height:68mm;border:1.5px solid #B8860B;border-radius:4mm;background:#FBF8F3;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3mm 2.5mm;box-sizing:border-box;">
+              <div style="font-size:9pt;font-weight:800;letter-spacing:0.5px;color:#1C1917;text-align:center;">${escapeHtml(cafeName.toUpperCase())}</div>
+              <div style="font-size:7.5pt;font-weight:800;color:#8B6508;background:#B8860B20;border:0.8px solid #B8860B50;padding:0.5mm 2.5mm;border-radius:99px;">${escapeHtml(badgeText.toUpperCase())}</div>
+              <div style="background:#fff;padding:1.5mm;border-radius:2.5mm;border:1px solid #E5DFD4;display:flex;align-items:center;justify-content:center;">
+                <svg viewBox="0 0 ${item.qrViewBoxSize} ${item.qrViewBoxSize}" style="width:3.4cm;height:3.4cm;display:block;" fill="#000000">
+                  <path d="${item.qrSvgPath}" />
+                </svg>
               </div>
-            `;
-          } else {
-            return `
-              <div class="mini-card-landscape">
-                <div class="cut-corner tl"></div>
-                <div class="cut-corner tr"></div>
-                <div class="cut-corner bl"></div>
-                <div class="cut-corner br"></div>
-                <div class="cut-label">✂ CUT (88 × 57.5 mm)</div>
-
-                <div class="inner-window-landscape">
-                  <div class="land-table-title">${escapeHtml(badgeText.toUpperCase())}</div>
-                  <div class="mini-qr-box">
-                    <svg viewBox="0 0 ${item.qrViewBoxSize} ${item.qrViewBoxSize}" class="mini-qr-svg-land" fill="#000000">
-                      <path d="${item.qrSvgPath}" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-            `;
-          }
+              <div style="font-size:8.5pt;font-weight:800;color:#1C1917;letter-spacing:0.4px;">SCAN ME TO ORDER</div>
+              <div style="font-size:6.5pt;font-weight:600;color:#78716C;">The Dining Co.</div>
+            </div>
+          `;
         })
         .join("");
 
@@ -915,7 +888,7 @@ export function printMiniStandeesInIsolatedFrame(
         <div class="a4-print-sheet">
           <div class="sheet-header">
             <span>THE DINING CO. • <strong>${escapeHtml(cafeName)}</strong> • MINI EASEL STANDEES</span>
-            <span class="sheet-spec">Outer: ${isPortrait ? "57.5 × 88 mm" : "88 × 57.5 mm"} | Inner: ${isPortrait ? "45 × 63 mm" : "63 × 45 mm"}</span>
+            <span class="sheet-spec">6.8 × 6.8 cm (68 × 68 mm)</span>
           </div>
           <div class="grid-container ${isPortrait ? "portrait-grid" : "landscape-grid"}">
             ${cardsHtml}
