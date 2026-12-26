@@ -440,6 +440,35 @@ export const PATCH = withCafeAccess(async (
       console.error('[Pusher] Order status update trigger failed:', pusherError);
     }
 
+    // Trigger Web Push notification when order is marked ready/prepared (works even if tab is closed)
+    if (orderStatus === 'ready' || orderStatus === 'prepared') {
+      try {
+        const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+        const privateKey = process.env.VAPID_PRIVATE_KEY;
+        if (publicKey && privateKey) {
+          // eslint-disable-next-line @typescript-eslint/no-var-requires
+          const webpush = require('web-push');
+          const PushSubscription = (await import('@/lib/db/models/PushSubscription')).default;
+          webpush.setVapidDetails('mailto:support@thediningco.com', publicKey, privateKey);
+          const subs = await PushSubscription.find({ cafeSlug: params.slug });
+          const pushPayload = JSON.stringify({
+            title: `Order #${order.orderNumber} is Ready! 🍽️`,
+            body: `Table ${order.tableNumber} — Your food is ready. Please collect it!`,
+            url: `/${params.slug}/menu/order-confirmation?orderNumber=${order.orderNumber}&table=${encodeURIComponent(order.tableNumber)}`,
+          });
+          await Promise.allSettled(
+            subs.map((sub: any) =>
+              webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, pushPayload).catch(async (err: any) => {
+                if (err?.statusCode === 404 || err?.statusCode === 410) {
+                  await PushSubscription.deleteOne({ _id: sub._id });
+                }
+              })
+            )
+          );
+        }
+      } catch {}
+    }
+
     return NextResponse.json({
       success: true,
       message: 'Order updated successfully',
