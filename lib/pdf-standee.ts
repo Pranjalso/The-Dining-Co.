@@ -570,9 +570,8 @@ export function drawMiniStandeeToCanvas(
   const accentColor = options.accentColor || "#D97706";
   const showGuides = options.showGuides !== false;
 
-  const isPortrait = orientation === "portrait";
-  const width = isPortrait ? 680 : 1040;
-  const height = isPortrait ? 1040 : 680;
+  const width = 803; // 68 mm @ 300 DPI
+  const height = 803; // 68 mm @ 300 DPI
 
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -612,113 +611,87 @@ export function drawMiniStandeeToCanvas(
   ctx.beginPath(); ctx.moveTo(width, height); ctx.lineTo(width, height - cropLen); ctx.stroke();
   ctx.restore();
 
-  // Subtle cutting instruction in outer margin
+  // Clean 6.8 x 6.8 cm square card
+  ctx.fillStyle = "#FBF8F3";
+  ctx.fillRect(0, 0, width, height);
+
   ctx.save();
-  ctx.fillStyle = "#9CA3AF";
-  ctx.font = "600 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  if (isPortrait) {
-    ctx.fillText("✂ CUT ALONG DASHED LINE (57.5 × 88 mm)", width / 2, 28);
-  } else {
-    ctx.fillText("✂ CUT ALONG DASHED LINE (88 × 57.5 mm)", width / 2, 22);
-  }
+  ctx.strokeStyle = "#B8860B";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(8, 8, width - 16, height - 16);
   ctx.restore();
 
-  // Inner visible window coordinates:
-  // Portrait: 45mm x 63mm -> 532 x 744 px
-  // Landscape: 63mm x 45mm -> 744 x 532 px
-  const innerW = isPortrait ? 532 : 744;
-  const innerH = isPortrait ? 744 : 532;
-  const innerX = (width - innerW) / 2;
-  const innerY = (height - innerH) / 2;
+  // 1. Cafe Name
+  ctx.save();
+  ctx.fillStyle = "#1C1917";
+  ctx.font = "900 34px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(cafeName.toUpperCase(), width / 2, 58);
+  ctx.restore();
 
-  // Faint guide for the inner visible window
-  if (showGuides) {
+  // 2. Table Number Badge
+  const badgeText = formatTableBadge(tableLabel).toUpperCase();
+  ctx.save();
+  ctx.fillStyle = "#8B6508";
+  ctx.font = "800 30px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(badgeText, width / 2, 108);
+  ctx.restore();
+
+  // 3. White QR Box in center
+  const qrBoxSize = 420;
+  const qrPad = 24;
+  const qrBgSize = qrBoxSize + qrPad * 2;
+  const qrBgX = (width - qrBgSize) / 2;
+  const qrBgY = 145;
+
+  ctx.save();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.strokeStyle = "#E5DFD4";
+  ctx.lineWidth = 2;
+  ctx.fillRect(qrBgX, qrBgY, qrBgSize, qrBgSize);
+  ctx.strokeRect(qrBgX, qrBgY, qrBgSize, qrBgSize);
+  ctx.restore();
+
+  const qrBoxX = qrBgX + qrPad;
+  const qrBoxY = qrBgY + qrPad;
+
+  try {
+    const qr = QrCode.encodeText(url, QrErrorCorrectionLevel.HIGH);
+    const moduleSize = qrBoxSize / qr.size;
     ctx.save();
-    ctx.strokeStyle = "#E5E7EB";
-    ctx.lineWidth = 1;
-    ctx.setLineDash([4, 4]);
-    ctx.strokeRect(innerX, innerY, innerW, innerH);
-    ctx.restore();
-  }
-
-  // Draw content inside the inner window (Table Number on top + QR Code occupying most of the space)
-  if (isPortrait) {
-    // 1. Table Number on top (Vertical orientation)
-    const badgeText = formatTableBadge(tableLabel).toUpperCase();
-    ctx.save();
-    ctx.fillStyle = "#111827";
-    ctx.font = "900 48px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.letterSpacing = "4px";
-    ctx.fillText(badgeText, innerX + innerW / 2, innerY + 60);
-    ctx.restore();
-
-    // 2. Large QR Code occupying most of the space (approx 480 x 480 px in 532 x 744 px window)
-    const qrBoxSize = 480;
-    const qrBoxX = innerX + (innerW - qrBoxSize) / 2;
-    const qrBoxY = innerY + 115;
-
-    try {
-      const qr = QrCode.encodeText(url, QrErrorCorrectionLevel.HIGH);
-      const moduleSize = qrBoxSize / qr.size;
-
-      ctx.save();
-      ctx.fillStyle = "#000000";
-      for (let y = 0; y < qr.size; y++) {
-        for (let x = 0; x < qr.size; x++) {
-          if (qr.getModule(x, y)) {
-            const px = qrBoxX + x * moduleSize;
-            const py = qrBoxY + y * moduleSize;
-            ctx.fillRect(px, py, moduleSize + 0.3, moduleSize + 0.3);
-          }
+    ctx.fillStyle = "#000000";
+    for (let y = 0; y < qr.size; y++) {
+      for (let x = 0; x < qr.size; x++) {
+        if (qr.getModule(x, y)) {
+          ctx.fillRect(qrBoxX + x * moduleSize, qrBoxY + y * moduleSize, moduleSize + 0.3, moduleSize + 0.3);
         }
       }
-      ctx.restore();
-    } catch (e) {
-      console.error("QR render error:", e);
     }
-  } else {
-    // LANDSCAPE (63mm W x 45mm H inner): Table Number on left/top + Large QR
-    const badgeText = formatTableBadge(tableLabel).toUpperCase();
-
-    // Left side: Table Number
-    ctx.save();
-    ctx.fillStyle = "#111827";
-    ctx.font = "900 44px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.letterSpacing = "3px";
-    ctx.fillText(badgeText, innerX + 160, innerY + innerH / 2);
     ctx.restore();
-
-    // Right side: QR Box occupying most of the space
-    const qrBoxSize = 460;
-    const qrBoxX = innerX + innerW - qrBoxSize - 20;
-    const qrBoxY = innerY + (innerH - qrBoxSize) / 2;
-
-    try {
-      const qr = QrCode.encodeText(url, QrErrorCorrectionLevel.HIGH);
-      const moduleSize = qrBoxSize / qr.size;
-
-      ctx.save();
-      ctx.fillStyle = "#000000";
-      for (let y = 0; y < qr.size; y++) {
-        for (let x = 0; x < qr.size; x++) {
-          if (qr.getModule(x, y)) {
-            const px = qrBoxX + x * moduleSize;
-            const py = qrBoxY + y * moduleSize;
-            ctx.fillRect(px, py, moduleSize + 0.3, moduleSize + 0.3);
-          }
-        }
-      }
-      ctx.restore();
-    } catch (e) {
-      console.error("QR render error:", e);
-    }
+  } catch (e) {
+    console.error("QR render error:", e);
   }
+
+  // 4. SCAN ME TO ORDER
+  ctx.save();
+  ctx.fillStyle = "#1C1917";
+  ctx.font = "900 32px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("SCAN ME TO ORDER", width / 2, 665);
+  ctx.restore();
+
+  // 5. The Dining Co.
+  ctx.save();
+  ctx.fillStyle = "#78716C";
+  ctx.font = "700 24px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("The Dining Co.", width / 2, 725);
+  ctx.restore();
 
   return canvas;
 }
@@ -765,15 +738,15 @@ export function drawMiniStandeesA4SheetToCanvas(
   ctx.restore();
 
   if (isPortrait) {
-    // 3 columns x 3 rows
-    const cardW = 680;
-    const cardH = 1040;
+    // 3 columns x 4 rows of 6.8 x 6.8 cm (803 x 803 px)
+    const cardW = 803;
+    const cardH = 803;
     const cols = 3;
-    const rows = 3;
-    const startX = (a4Canvas.width - cols * cardW) / 2; // (2480 - 2040) / 2 = 220px
+    const rows = 4;
+    const startX = (a4Canvas.width - cols * cardW) / 2;
     const startY = 160 + (a4Canvas.height - 160 - rows * cardH) / 2;
 
-    const maxItems = Math.min(items.length, 9);
+    const maxItems = Math.min(items.length, 12);
     for (let i = 0; i < maxItems; i++) {
       const col = i % cols;
       const row = Math.floor(i / cols);
