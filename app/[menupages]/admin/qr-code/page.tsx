@@ -760,7 +760,7 @@ export default function CafeMenuQrPage() {
                         <span>🖼️ Mini Easel Card</span>
                       </span>
                       <span className="text-[10px] opacity-75 font-normal">
-                        57.5 × 88 mm (Outer)
+                        6.8 × 6.8 cm (68 × 68 mm)
                       </span>
                     </button>
 
@@ -817,7 +817,7 @@ export default function CafeMenuQrPage() {
                           <span>📐 Dimensions Calibrated:</span>
                         </div>
                         <div className="grid grid-cols-2 gap-1.5 text-[10px] font-mono">
-                          <div>• Bahar (Outer): <strong>{miniOrientation === "portrait" ? "57.5 × 88 mm" : "88 × 57.5 mm"}</strong></div>
+                          <div>• Size: <strong>6.8 × 6.8 cm (68 × 68 mm)</strong></div>
                           <div>• Andar (Inner): <strong>{miniOrientation === "portrait" ? "45 × 63 mm" : "63 × 45 mm"}</strong></div>
                         </div>
                         <p className="text-[10px] text-amber-700/80 pt-0.5 leading-tight">
@@ -880,7 +880,7 @@ export default function CafeMenuQrPage() {
                     ) : (
                       <>
                         <FileText className="w-4 h-4" />
-                        {standeeFormat === "mini-easel" ? "Download Standee PDF (57.5 × 88 mm)" : "Download Standee (PDF)"}
+                        {standeeFormat === "mini-easel" ? "Download Standee PDF (6.8 × 6.8 cm)" : "Download Standee (PDF)"}
                       </>
                     )}
                   </Button>
@@ -930,7 +930,7 @@ export default function CafeMenuQrPage() {
                       >
                         {/* Outer cut guide markers */}
                         <div className="absolute top-1 left-2 text-[9px] font-mono text-zinc-400 font-bold uppercase tracking-wider">
-                          ✂ CUT: 57.5 × 88 mm
+                          ✂ CUT: 6.8 × 6.8 cm (68 × 68 mm)
                         </div>
                         <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-zinc-600"></div>
                         <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-zinc-600"></div>
@@ -944,9 +944,12 @@ export default function CafeMenuQrPage() {
                             Visible Window (45 × 63 mm)
                           </div>
 
-                          {/* Table number on top in vertical */}
-                          <div className="w-full pt-3 pb-2 text-center">
-                            <span className="text-xl sm:text-2xl font-black text-zinc-900 uppercase tracking-widest block">
+                          {/* Cafe Name */}
+                          <div className="w-full pt-2 text-center">
+                            <span className="text-xs font-black text-zinc-900 uppercase tracking-wider block">
+                              IGNITE AEROS CAFE
+                            </span>
+                            <span className="text-lg sm:text-xl font-black text-amber-700 uppercase tracking-widest block mt-0.5">
                               {effectiveTable ? formatTableBadge(effectiveTable) : "DINE-IN MENU"}
                             </span>
                           </div>
@@ -969,8 +972,8 @@ export default function CafeMenuQrPage() {
                           </div>
                         </div>
 
-                        <div className="text-[9px] text-zinc-400 font-medium">
-                          Slide into mini easel frame after cutting
+                        <div className="text-[10px] text-zinc-800 font-extrabold uppercase tracking-wider text-center">
+                          SCAN ME TO ORDER · <span className="text-zinc-500 font-semibold">The Dining Co.</span>
                         </div>
                       </div>
                     ) : (
@@ -1019,8 +1022,8 @@ export default function CafeMenuQrPage() {
                           </div>
                         </div>
 
-                        <div className="text-[9px] text-zinc-400 font-medium">
-                          Slide into mini easel frame after cutting
+                        <div className="text-[10px] text-zinc-800 font-extrabold uppercase tracking-wider text-center">
+                          SCAN ME TO ORDER · <span className="text-zinc-500 font-semibold">The Dining Co.</span>
                         </div>
                       </div>
                     )}
