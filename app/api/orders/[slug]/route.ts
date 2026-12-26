@@ -440,8 +440,8 @@ export const PATCH = withCafeAccess(async (
       console.error('[Pusher] Order status update trigger failed:', pusherError);
     }
 
-    // Trigger Web Push notification when order is marked ready/prepared (works even if tab is closed)
-    if (orderStatus === 'ready' || orderStatus === 'prepared') {
+    // Trigger Web Push notification when order is marked ready/prepared/served (works even if tab is closed)
+    if (orderStatus === 'ready' || orderStatus === 'prepared' || orderStatus === 'served') {
       try {
         const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
         const privateKey = process.env.VAPID_PRIVATE_KEY;
