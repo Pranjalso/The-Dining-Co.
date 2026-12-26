@@ -929,20 +929,13 @@ export default function CafeMenuQrPage() {
                         style={{ minHeight: "475px" }}
                       >
                         {/* Outer cut guide markers */}
-                        <div className="absolute top-1 left-2 text-[9px] font-mono text-zinc-400 font-bold uppercase tracking-wider">
-                          ✂ CUT: 6.8 × 6.8 cm (68 × 68 mm)
-                        </div>
                         <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-zinc-600"></div>
                         <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-zinc-600"></div>
                         <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-zinc-600"></div>
                         <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-zinc-600"></div>
 
-                        {/* INNER VISIBLE WINDOW (45 x 63 mm representation) */}
-                        <div className="w-[230px] sm:w-[250px] min-h-[380px] sm:min-h-[400px] border border-dashed border-amber-400/80 bg-white rounded-xl p-3 flex flex-col items-center justify-start text-center relative mt-3 mb-1 shadow-inner">
-                          {/* Inner window badge label */}
-                          <div className="absolute -top-2.5 bg-amber-500 text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shadow-xs">
-                            Visible Window (45 × 63 mm)
-                          </div>
+                        {/* INNER CLEAN CARD */}
+                        <div className="w-full flex-1 border border-amber-300/70 bg-white rounded-xl p-3 flex flex-col items-center justify-between text-center relative my-1 shadow-xs">
 
                           {/* Cafe Name */}
                           <div className="w-full pt-2 text-center">
