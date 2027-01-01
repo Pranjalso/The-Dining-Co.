@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { motion } from "framer-motion";
-import { Package, Clock, Armchair, Check, X, Wallet, Smartphone, Loader2, ChevronDown, MessageSquare } from "lucide-react";
+import { Package, Clock, Armchair, Check, X, Wallet, Smartphone, Loader2, ChevronDown, MessageSquare, Pencil, Plus, Minus, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import useSWR, { mutate } from "swr";
 import { getPusherClient } from "@/lib/pusher-client";
@@ -80,6 +80,46 @@ export default function NewOrdersPage() {
   const params = useParams();
   const slug = params?.menupages as string;
   const { toast } = useToast();
+  const [editingOrder, setEditingOrder] = useState<any | null>(null);
+  const [editItems, setEditItems] = useState<OrderItem[]>([]);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [selectedAddItemId, setSelectedAddItemId] = useState<string>("");
+
+  const { data: menuData } = useSWR(
+    editingOrder && slug ? `/api/menu/${slug}` : null,
+    (u: string) => fetch(u).then((r) => r.json())
+  );
+  const menuList: Array<{ _id: string; name: string; price: number }> = menuData?.data || [];
+
+  const openEditOrder = (order: any) => {
+    setEditingOrder(order);
+    setEditItems(order.items.map((it: any) => ({ ...it })));
+    setSelectedAddItemId("");
+  };
+
+  const handleSaveEditOrder = async () => {
+    if (!editingOrder || editItems.length === 0) return;
+    setSavingEdit(true);
+    try {
+      const res = await fetch(`/api/orders/${slug}?id=${editingOrder._id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: editItems }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        toast({ title: "Order Updated", description: `Order #${editingOrder.orderNumber} updated.` });
+        setEditingOrder(null);
+        mutate(`/api/orders/${slug}?orderStatus=pending`);
+      } else {
+        toast({ title: "Update Failed", description: json.message || "Could not update order.", variant: "destructive" });
+      }
+    } catch {
+      toast({ title: "Network Error", description: "Please try again.", variant: "destructive" });
+    } finally {
+      setSavingEdit(false);
+    }
+  };
 
   const [updating, setUpdating] = useState<string | null>(null);
   const [expandedOrders, setExpandedOrders] = useState<Record<string, boolean>>({});
@@ -382,6 +422,17 @@ export default function NewOrdersPage() {
                       <span>Pay Later</span>
                     </button>
 
+                    {/* Edit Order Button */}
+                    <button
+                      onClick={() => openEditOrder(order)}
+                      disabled={isUpdating}
+                      className="flex items-center gap-0.5 sm:gap-1 bg-white border border-border text-stone-700 hover:border-primary hover:text-primary px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl text-[10px] sm:text-xs font-bold transition-all duration-300 disabled:opacity-50 shadow-2xs"
+                      title="Edit order items"
+                    >
+                      <Pencil size={12} />
+                      <span className="hidden sm:inline">Edit</span>
+                    </button>
+
                     {/* Reject Button */}
                     <button
                       onClick={() => handleUpdateStatus(order._id, "cancelled")}
@@ -477,6 +528,127 @@ export default function NewOrdersPage() {
           );
         })}
       </div>
+
+      {/* Edit Order Modal */}
+      {editingOrder && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white border border-border rounded-2xl w-full max-w-md p-5 shadow-xl space-y-4 max-h-[85vh] flex flex-col">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-stone-900">
+                Edit Order #{editingOrder.orderNumber} (Table {editingOrder.tableNumber})
+              </h3>
+              <button onClick={() => setEditingOrder(null)} className="p-1 text-stone-400 hover:text-stone-700">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto space-y-2 pr-1">
+              {editItems.map((it, idx) => (
+                <div key={`${it.menuItemId}-${idx}`} className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FBF8F3] border border-border">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold text-stone-900 truncate">{it.name}</p>
+                    <p className="text-[11px] text-stone-500">₹{it.price} each</p>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditItems((prev) =>
+                          prev
+                            .map((x, i) => (i === idx ? { ...x, quantity: x.quantity - 1 } : x))
+                            .filter((x) => x.quantity > 0)
+                        );
+                      }}
+                      className="w-7 h-7 rounded-lg bg-white border border-border flex items-center justify-center text-stone-700 hover:border-primary"
+                    >
+                      <Minus className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="w-6 text-center text-xs font-bold">{it.quantity}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditItems((prev) => prev.map((x, i) => (i === idx ? { ...x, quantity: x.quantity + 1 } : x)));
+                      }}
+                      className="w-7 h-7 rounded-lg bg-white border border-border flex items-center justify-center text-stone-700 hover:border-primary"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditItems((prev) => prev.filter((_, i) => i !== idx))}
+                      className="w-7 h-7 rounded-lg bg-white border border-rose-200 flex items-center justify-center text-rose-600 hover:bg-rose-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {menuList.length > 0 && (
+              <div className="flex gap-2 pt-2 border-t border-border">
+                <select
+                  value={selectedAddItemId}
+                  onChange={(e) => setSelectedAddItemId(e.target.value)}
+                  className="flex-1 px-3 py-2 border border-border rounded-xl text-xs bg-white outline-none"
+                >
+                  <option value="">+ Add menu item...</option>
+                  {menuList.map((m) => (
+                    <option key={m._id} value={m._id}>
+                      {m.name} (₹{m.price})
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  disabled={!selectedAddItemId}
+                  onClick={() => {
+                    const found = menuList.find((m) => m._id === selectedAddItemId);
+                    if (!found) return;
+                    setEditItems((prev) => {
+                      const existingIdx = prev.findIndex((x) => x.menuItemId === found._id);
+                      if (existingIdx >= 0) {
+                        return prev.map((x, i) => (i === existingIdx ? { ...x, quantity: x.quantity + 1 } : x));
+                      }
+                      return [...prev, { menuItemId: found._id, name: found.name, price: found.price, quantity: 1 }];
+                    });
+                    setSelectedAddItemId("");
+                  }}
+                  className="px-3 py-2 rounded-xl bg-primary/10 text-primary font-bold text-xs hover:bg-primary/20 disabled:opacity-40"
+                >
+                  Add
+                </button>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between pt-2 border-t border-border">
+              <div>
+                <span className="text-[11px] text-stone-500 block">New Total</span>
+                <span className="text-base font-extrabold text-stone-900 font-mono">
+                  ₹{editItems.reduce((s, it) => s + it.price * it.quantity, 0)}
+                </span>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingOrder(null)}
+                  className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-stone-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={savingEdit || editItems.length === 0}
+                  onClick={handleSaveEditOrder}
+                  className="px-4 py-2 rounded-xl menu-primary-btn text-white text-xs font-bold disabled:opacity-50"
+                >
+                  {savingEdit ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

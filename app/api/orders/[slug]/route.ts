@@ -365,7 +365,7 @@ export const PATCH = withCafeAccess(async (
 
     const { searchParams } = req.nextUrl;
     const orderId = searchParams.get('id');
-    const { orderStatus, paymentStatus } = await req.json();
+    const { orderStatus, paymentStatus, items } = await req.json();
 
     if (!orderId) {
       return NextResponse.json(
@@ -377,6 +377,24 @@ export const PATCH = withCafeAccess(async (
     const updateData: any = {};
     if (orderStatus) updateData.orderStatus = orderStatus;
     if (paymentStatus) updateData.paymentStatus = paymentStatus;
+    if (Array.isArray(items) && items.length > 0) {
+      const existingOrder = await Order.findOne({ _id: orderId, cafeSlug: params.slug });
+      if (!existingOrder) {
+        return NextResponse.json({ success: false, message: 'Order not found' }, { status: 404 });
+      }
+      const cleanItems = items.map((it: any) => ({
+        menuItemId: it.menuItemId,
+        name: String(it.name),
+        price: Number(it.price),
+        quantity: Math.max(1, Number(it.quantity) || 1),
+        ...(it.selectedModifiers ? { selectedModifiers: it.selectedModifiers } : {}),
+      }));
+      const newSubtotal = cleanItems.reduce((s: number, it: any) => s + it.price * it.quantity, 0);
+      const newTotal = Math.max(0, newSubtotal - (existingOrder.discount || 0) + (existingOrder.tax || 0));
+      updateData.items = cleanItems;
+      updateData.subtotal = newSubtotal;
+      updateData.total = newTotal;
+    }
 
     const order = await Order.findOneAndUpdate(
       { _id: orderId, cafeSlug: params.slug },
