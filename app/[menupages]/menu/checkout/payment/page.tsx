@@ -493,7 +493,7 @@ function PaymentPageContent({ menupages }: { menupages: string }) {
   };
 
   return (
-    <div className="h-[100dvh] overflow-hidden menu-container text-text flex flex-col">
+    <div className="min-h-screen h-[100dvh] overflow-hidden menu-container text-text flex flex-col">
       <div className="max-w-md w-full mx-auto h-full flex flex-col menu-container border-x menu-border shadow-xl overflow-hidden">
 
         {/* ─── Navigation Header ─── */}
