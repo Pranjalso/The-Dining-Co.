@@ -37,6 +37,7 @@ type MenuItem = {
   editCategory?: string;
   editImageUrl?: string;
   editImageFile?: File | null;
+  isAvailable?: boolean;
 };
 
 const DEFAULT_CATEGORIES = ["Pizza", "Burger", "Pasta", "Drinks", "Desserts"];
@@ -324,6 +325,27 @@ export default function ManageMenuPage() {
     // Update local state
     setMenu(prev => prev.map(m => m.id === itemId ? { ...m, modifierGroups: groups } : m));
     mutateMenu();
+  };
+
+  const onToggleAvailability = async (id: string, currentAvailable: boolean) => {
+    const nextAvailable = !currentAvailable;
+    setMenu(prev => prev.map(m => m.id === id ? { ...m, isAvailable: nextAvailable } : m));
+    try {
+      const res = await fetch(`/api/menu/${menupages}?id=${encodeURIComponent(id)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ isAvailable: nextAvailable }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.message || "Failed to update availability");
+      }
+      mutateMenu();
+    } catch (e: any) {
+      setMenu(prev => prev.map(m => m.id === id ? { ...m, isAvailable: currentAvailable } : m));
+      setError(e?.message || "Failed to update availability");
+    }
   };
 
   const onDelete = async (id: string) => {
@@ -741,6 +763,23 @@ export default function ManageMenuPage() {
 
                       <td className="py-3 sm:py-4 px-3 sm:px-6">
                         <div className="flex items-center justify-center gap-2">
+                          {/* Availability Toggle */}
+                          <button
+                            type="button"
+                            onClick={() => onToggleAvailability(item.id, item.isAvailable !== false)}
+                            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                              item.isAvailable !== false ? "bg-emerald-500" : "bg-stone-300"
+                            }`}
+                            title={item.isAvailable !== false ? "Available (Click to mark Unavailable)" : "Unavailable (Click to mark Available)"}
+                            aria-label="Toggle availability"
+                          >
+                            <span
+                              className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                                item.isAvailable !== false ? "translate-x-5" : "translate-x-0"
+                              }`}
+                            />
+                          </button>
+
                           {/* Customizations / Modifiers button */}
                           <button
                             type="button"
