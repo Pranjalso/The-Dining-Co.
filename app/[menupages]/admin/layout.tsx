@@ -26,6 +26,7 @@ import {
   TicketPercent,
   Palette,
   Boxes,
+  BarChart3,
 } from "lucide-react";
 
 import useLocalStorage from "@/hooks/use-local-storage";
@@ -321,6 +322,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { label: "Orders", href: `${base}/orders`, icon: ClipboardList },
     { label: "Payment Completed", href: `${base}/payment-completed`, icon: CheckCircle },
     { label: "Inventory", href: `${base}/inventory`, icon: Boxes },
+    { label: "Item Record", href: `${base}/item-record`, icon: BarChart3 },
     { label: "Manage Menu", href: `${base}/manage-menu`, icon: UtensilsCrossed },
     { label: "Menu QR Code", href: `${base}/qr-code`, icon: QrCode },
     { label: "Theme Customization", href: `${base}/theme`, icon: Palette },
